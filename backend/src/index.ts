@@ -4,6 +4,7 @@ import { prisma } from './lib/prisma';
 import { visitorRoutes } from './routes/visitorRoutes';
 import { leaderboardRoutes } from './routes/leaderboardRoutes';
 import { iotRoutes } from './routes/iotRoutes';
+import { laserScoreRoutes } from './routes/laserScoreRoutes';
 import { recordTick } from './controllers/museumController';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -30,6 +31,7 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api/visitors', visitorRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
 app.use('/api/iot', iotRoutes);
+app.use('/api/scores/lasergame', laserScoreRoutes);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'NOT_FOUND' });
