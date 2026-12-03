@@ -52,11 +52,11 @@ export function NotebookModal() {
           {visitor.secretArchiveUnlocked ? (
             <blockquote className="notebook__quote">
               « Le futur n'est pas un endroit où l'on va, c'est un endroit que l'on construit. Ce musée n'existe pas encore :
-              c'est à vous, Nuitudiants de 2026, de le remplir. » Archive personnelle de Tux-46, 31 décembre 2046.
+              c'est à vous, Nuitudiants de 2026, de le remplir. » Archive personnelle de Popo, 31 décembre 2046.
             </blockquote>
           ) : (
             <p className="notebook__muted">
-              Collectez {FRAGMENTS_FOR_ARCHIVE} Fragments de Mémoire en faisant percuter les paragraphes par Tux-46 (Bibliothèque Vivante
+              Collectez {FRAGMENTS_FOR_ARCHIVE} Fragments de Mémoire en faisant percuter les paragraphes par Popo (Bibliothèque Vivante
               du Web ou Mode Exploration Libre). Progression : {Math.min(visitor.memoryFragments, FRAGMENTS_FOR_ARCHIVE)}/
               {FRAGMENTS_FOR_ARCHIVE}.
             </p>

@@ -8,7 +8,7 @@ import './doors.css';
 
 /* =====================================================================
    Porte 3 de l'etage 1 : La Bibliotheque Vivante du Web.
-   Toute la salle est ecrite en HTML semantique ; une fois Tux-46
+   Toute la salle est ecrite en HTML semantique ; une fois Popo
    libere, ces balises deviennent son terrain de jeu.
    ===================================================================== */
 
@@ -63,7 +63,7 @@ export function DomGameRoomView({ room }: { room: Room }) {
       <div className="dom-room__intro panel" data-dom-ignore>
         <div>
           <span className="eyebrow">{room.challenge}</span>
-          <h2 className="dom-room__intro-title">Libérez Tux-46 dans la bibliothèque</h2>
+          <h2 className="dom-room__intro-title">Libérez Popo dans la bibliothèque</h2>
           <p>
             Les titres sont des étagères, les boutons des ressorts, les colonnes latérales des échelles. Percutez les paragraphes pour
             libérer des Fragments de Mémoire.{' '}
@@ -79,7 +79,7 @@ export function DomGameRoomView({ room }: { room: Room }) {
             setPlaying((p) => !p);
           }}
         >
-          <Icon name="gamepad" size={16} /> {playing ? 'Rappeler Tux-46' : 'Faire sortir Tux-46'}
+          <Icon name="gamepad" size={16} /> {playing ? 'Rappeler Popo' : 'Faire sortir Popo'}
         </button>
       </div>
 

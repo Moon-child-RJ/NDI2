@@ -2,7 +2,7 @@ import type { PenguinConfig, PenguinExpression } from '../../types/museum';
 import { shade } from '../../utils/color';
 
 /* =====================================================================
-   Tux-46, conservateur en chef. SVG multi-couches :
+   Popo, conservateur en chef. SVG multi-couches :
    chaque partie est un groupe <g id="..."> isole (feet, body, wings,
    belly, face, eyes, brows, beak, cheeks, accessory, headwear) pour
    pouvoir etre retouchee ou remplacee par une illustration externe.
@@ -189,8 +189,8 @@ export function PenguinGuide({
   expression = 'neutral',
   size = 160,
   className = '',
-  idPrefix = 'tux-',
-  title = 'Tux-46, le pingouin conservateur',
+  idPrefix = 'popo-',
+  title = 'Popo, le pingouin conservateur',
 }: PenguinGuideProps) {
   const plumage = config.plumage;
   const belly = config.belly ?? '#f3ecdd';

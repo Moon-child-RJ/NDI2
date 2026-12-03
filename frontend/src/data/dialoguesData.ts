@@ -1,11 +1,11 @@
 import type { DialogueTree, PenguinExpression } from '../types/museum';
 
 /* =====================================================================
-   Arbres de dialogues de Tux-46 (style visual novel)
+   Arbres de dialogues de Popo (style visual novel)
    {name} est remplace par le pseudonyme du visiteur.
    ===================================================================== */
 
-export const GUIDE_NAME = 'Tux-46';
+export const GUIDE_NAME = 'Popo';
 
 export const INTRO_DIALOGUE: DialogueTree = {
   start: {
@@ -13,7 +13,7 @@ export const INTRO_DIALOGUE: DialogueTree = {
     speaker: GUIDE_NAME,
     expression: 'happy',
     text:
-      "Ah, vous voilà enfin, {name} ! Bienvenue au Chrono-Musée, le Musée des Réussites de l'Humanité. Je suis Tux-46, conservateur en chef. Et pingouin, accessoirement.",
+      "Ah, vous voilà enfin, {name} ! Bienvenue à Boss Time, le Musée des Réussites de l'Humanité. Je suis Popo, conservateur en chef. Et pingouin, accessoirement.",
     choices: [
       { label: 'Où suis-je exactement ?', next: 'where', lucidity: 5 },
       { label: 'Je me souviens de tout, pas besoin de guide.', next: 'overconfident', lucidity: -5 },
@@ -127,7 +127,7 @@ export const RAVE_EXIT_APOLOGY =
 export const HALL_LINES: { expression: PenguinExpression; text: string }[] = [
   {
     expression: 'happy',
-    text: "Voici le grand hall. L'ascenseur dessert les trois étages. Vous pouvez aussi ouvrir la carte à tout moment.",
+    text: "Bienvenue dans le grand hall de Boss Time ! Guidez-moi avec les flèches ou ZQSD, ou touchez le sol. L'ascenseur doré nous mène aux trois étages.",
   },
   {
     expression: 'neutral',
@@ -136,7 +136,7 @@ export const HALL_LINES: { expression: PenguinExpression; text: string }[] = [
 ];
 
 export const CORRIDOR_HINT =
-  'Cliquez sur une porte. Chacune est protégée par un petit mécanisme du couloir.';
+  'Cette porte est verrouillée. Résolvez le petit mécanisme de la galerie pour entrer.';
 
 export const LOW_LUCIDITY_LINE =
   "{name}, votre lucidité baisse dangereusement. Entrez dans une salle pour raviver vos souvenirs !";
