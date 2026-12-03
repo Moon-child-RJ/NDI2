@@ -192,3 +192,79 @@
 .pass__frame:hover { transform: perspective(1400px) rotateX(0deg) translateY(-4px); }
 .pass__svg { display: block; width: 100%; height: auto; }
 .pass__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+/* ---------------- Ecran de lancement (splash du pack Brandak) ---------------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  background: linear-gradient(135deg, #5d6888 0%, #2a3a66 30%, #172751 50%, #2c3c66 75%, #4a5571 100%);
+  transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out);
+}
+.splash.is-leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+/* Le splash du pack (9:16) reste entier au centre ; ses bords se fondent dans le degrade */
+.splash__art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: min(100vw, 56.25vh);
+  transform: translateX(-50%);
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 38%, #000 62%, transparent 100%);
+  animation: splash-in 900ms var(--ease-out) both;
+}
+@media (max-aspect-ratio: 9/16) {
+  .splash__art { -webkit-mask-image: none; mask-image: none; }
+}
+@keyframes splash-in {
+  from { opacity: 0; transform: translateX(-50%) scale(1.06); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+.splash__content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 61%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 var(--space-5);
+  animation: rise-in 700ms 250ms var(--ease-out) both;
+}
+.splash__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.splash__tag { margin: var(--space-1) 0 var(--space-5); color: rgba(255, 255, 255, 0.72); font-size: var(--fs-md); }
+.splash__progress {
+  width: 180px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.splash__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #e8c234;
+  transform-origin: left center;
+  animation: splash-progress 3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes splash-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.splash__status { margin: var(--space-3) 0 0; font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.6); }
+@media (prefers-reduced-motion: reduce) {
+  .splash, .splash__art, .splash__content, .splash__progress span { animation: none; transition: opacity 200ms linear; }
+}
+.onboarding__brand img.onboarding__logo { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12); }

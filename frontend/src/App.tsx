@@ -1,6 +1,7 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MuseumProvider, useMuseum } from './state/MuseumContext';
 import { OnboardingScreen } from './components/brandak/OnboardingScreen';
+import { SplashScreen } from './components/brandak/SplashScreen';
 import { IntroScene } from './components/visual-novel/IntroScene';
 import { DialogueBox } from './components/visual-novel/DialogueBox';
 import { TopHud } from './components/layout/TopHud';
@@ -87,9 +88,12 @@ function MuseumApp() {
 }
 
 export default function App() {
+  const [launching, setLaunching] = useState(true);
+  const endLaunch = useCallback(() => setLaunching(false), []);
   return (
     <MuseumProvider>
       <MuseumApp />
+      {launching && <SplashScreen onDone={endLaunch} />}
     </MuseumProvider>
   );
 }

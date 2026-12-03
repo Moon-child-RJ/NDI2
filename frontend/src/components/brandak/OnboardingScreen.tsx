@@ -36,13 +36,7 @@ export function OnboardingScreen({ penguin, onComplete }: OnboardingScreenProps)
     <div className="onboarding">
       <div className="scenery" aria-hidden="true"><MuseumBackdrop /></div>
       <div className="onboarding__brand">
-        <span className="onboarding__logo" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="36" height="36">
-            <path d="M14 50V26L32 12l18 14v24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-            <circle cx="32" cy="34" r="9" fill="none" stroke="#e2c27a" strokeWidth="3" />
-            <path d="M32 28v6l4 3" stroke="#e2c27a" strokeWidth="3" strokeLinecap="round" fill="none" />
-          </svg>
-        </span>
+        <img className="onboarding__logo" src="/brand/app-icon-192.png" alt="" width={44} height={44} />
         <div>
           <strong>Boss Time</strong>
           <span className="onboarding__tagline">Le Musée des Réussites de l'Humanité</span>
