@@ -4,6 +4,8 @@ import { OnboardingArt } from './Illustrations';
 import { PenguinGuide } from '../visual-novel/PenguinGuide';
 import { Icon } from '../common/Icon';
 import type { PenguinConfig } from '../../types/museum';
+import { MuseumBackdrop } from '../scenery/MuseumBackdrop';
+import '../scenery/scenery.css';
 import './brandak.css';
 
 /* =====================================================================
@@ -32,12 +34,13 @@ export function OnboardingScreen({ penguin, onComplete }: OnboardingScreenProps)
 
   return (
     <div className="onboarding">
+      <div className="scenery" aria-hidden="true"><MuseumBackdrop /></div>
       <div className="onboarding__brand">
         <span className="onboarding__logo" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="36" height="36">
             <path d="M14 50V26L32 12l18 14v24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-            <circle cx="32" cy="34" r="9" fill="none" stroke="#5ee7ff" strokeWidth="3" />
-            <path d="M32 28v6l4 3" stroke="#5ee7ff" strokeWidth="3" strokeLinecap="round" fill="none" />
+            <circle cx="32" cy="34" r="9" fill="none" stroke="#e2c27a" strokeWidth="3" />
+            <path d="M32 28v6l4 3" stroke="#e2c27a" strokeWidth="3" strokeLinecap="round" fill="none" />
           </svg>
         </span>
         <div>
