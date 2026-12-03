@@ -1,0 +1,96 @@
+/* =====================================================================
+   CHRONO-MUSEE 2046 - TOKENS DE DESIGN
+   Point d'entree unique de l'identite visuelle. Modifier une valeur ici
+   la propage a toute l'application sans toucher a la logique.
+   ===================================================================== */
+:root {
+  /* --- Fonds --- */
+  --bg-primary: #0b0d14;            /* marbre nuit */
+  --bg-secondary: #121624;
+  --bg-elevated: #1a1f33;
+  --bg-marble-veins: rgba(216, 180, 106, 0.05);
+  --bg-overlay: rgba(6, 8, 14, 0.78);
+
+  /* --- Accents --- */
+  --accent-gold: #d8b46a;           /* or musee */
+  --accent-gold-soft: #b8975a;
+  --accent-gold-glow: rgba(216, 180, 106, 0.35);
+  --accent-holo: #5ee7ff;           /* cyan holographique */
+  --accent-holo-glow: rgba(94, 231, 255, 0.35);
+  --accent-glitch: #ff2e88;         /* alerte glitch */
+  --accent-violet: #a77bff;
+  --accent-success: #6ee7a8;
+  --accent-danger: #ff5a5a;
+
+  /* --- Texte --- */
+  --text-primary: #f3ecdd;
+  --text-secondary: #b9b2a3;
+  --text-muted: #7e7a72;
+  --text-on-gold: #1a1408;
+
+  /* --- Lignes --- */
+  --border-subtle: rgba(243, 236, 221, 0.1);
+  --border-gold: rgba(216, 180, 106, 0.45);
+
+  /* --- Etages (teinte d'ambiance de chaque couloir) --- */
+  --floor-1-tint: #1d2a3d;          /* L'Eveil Numerique */
+  --floor-2-tint: #2c2034;          /* Crises et Resilience */
+  --floor-3-tint: #173330;          /* Harmonie */
+
+  /* --- Statuts des portes --- */
+  --door-locked: #6a6458;
+  --door-unlocked: var(--accent-gold);
+  --door-visited: var(--accent-holo);
+  --door-anomaly: var(--accent-glitch);
+
+  /* --- Typographie --- */
+  --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+  --fs-3xl: clamp(2.4rem, 5vw, 4.2rem);
+
+  /* --- Espacements --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* --- Rayons --- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --radius-door: 120px 120px 6px 6px;
+
+  /* --- Ombres --- */
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-strong: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-gold: 0 0 0 1px var(--border-gold), 0 12px 40px var(--accent-gold-glow);
+  --shadow-holo: 0 0 24px var(--accent-holo-glow);
+
+  /* --- Mouvements --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-med: 320ms;
+  --dur-slow: 700ms;
+
+  /* --- Decors remplacables (une seule propriete a changer par image HD) --- */
+  --decor-corridor-floor-1: radial-gradient(ellipse at 50% 0%, #2a3c57 0%, transparent 60%);
+  --decor-corridor-floor-2: radial-gradient(ellipse at 50% 0%, #46304f 0%, transparent 60%);
+  --decor-corridor-floor-3: radial-gradient(ellipse at 50% 0%, #1f4d47 0%, transparent 60%);
+  --decor-hall: radial-gradient(ellipse at 50% 20%, #2a2a3f 0%, transparent 65%);
+
+  /* --- Mise en page --- */
+  --hud-height: 64px;
+  --content-max: 1200px;
+}

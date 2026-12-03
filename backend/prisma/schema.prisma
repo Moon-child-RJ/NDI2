@@ -1,0 +1,48 @@
+// Schema de donnees du Chrono-Musee 2046
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Profil d'un visiteur : personnalisation du guide Tux-46 et progression.
+model Visitor {
+  id            String   @id @default(uuid()) @db.Uuid
+  username      String   @db.VarChar(32)
+  penguinConfig Json
+  unlockedDoors Int[]    @default([])
+  visitedDoors  Int[]    @default([])
+  foundAnomalies Int[]   @default([])
+  memoryScore   Int      @default(50)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+/// Score du Dedale des Archives Perdues (defi LaserGame Evolution).
+model MazeScore {
+  id          Int      @id @default(autoincrement())
+  username    String   @db.VarChar(24)
+  score       Int
+  timeSeconds Float
+  createdAt   DateTime @default(now())
+
+  @@index([score(sort: Desc), timeSeconds])
+}
+
+/// Mesure du Chrono-Sensor M-46 (defi EPSI, jumeau numerique).
+model TelemetryLog {
+  id              Int      @id @default(autoincrement())
+  sensorName      String   @db.VarChar(32)
+  stabilityValue  Float
+  memoryDensity   Float    @default(0)
+  acousticLevel   Float    @default(0)
+  anomalyDetected Boolean  @default(false)
+  visitorId       String?  @db.Uuid
+  recordedAt      DateTime @default(now())
+
+  @@index([recordedAt])
+}
