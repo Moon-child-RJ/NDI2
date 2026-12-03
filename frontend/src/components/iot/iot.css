@@ -1,0 +1,113 @@
+/* =====================================================================
+   Jumeau numerique du Chrono-Sensor M-46
+   ===================================================================== */
+.twin { display: grid; gap: var(--space-5); }
+.twin__top { display: grid; grid-template-columns: 320px 1fr; gap: var(--space-5); }
+.twin__device { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.twin__svg { width: 100%; max-width: 240px; margin: 0 auto; display: block; }
+.twin__screen-label { font-family: var(--font-mono); font-size: 11px; fill: var(--text-muted); letter-spacing: 0.2em; }
+.twin__screen-value { font-family: var(--font-mono); font-size: 26px; fill: var(--accent-holo); }
+.twin__screen-value.is-alert { fill: var(--accent-danger); }
+.twin__led { transition: fill var(--dur-fast); }
+.twin__led.is-on { filter: drop-shadow(0 0 6px currentColor); }
+.twin__led-label { font-family: var(--font-mono); font-size: 9px; fill: var(--text-muted); }
+.twin__model { font-family: var(--font-mono); font-size: 10px; fill: var(--accent-gold); letter-spacing: 0.2em; }
+.twin__waves { animation: pulse-glow 1.4s infinite; }
+.twin__waves.is-paused { animation: none; opacity: 0.2; }
+.twin__specs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+.twin__specs dt { font-size: var(--fs-xs); color: var(--text-muted); }
+.twin__specs dd { margin: 0; font-size: var(--fs-sm); }
+.twin__controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.twin__gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); align-content: start; }
+.gauge {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  text-align: center;
+}
+.gauge svg { width: 100%; max-width: 180px; }
+.gauge__arc { transition: stroke-dasharray 0.6s var(--ease-out), stroke var(--dur-med); }
+.gauge figcaption { display: flex; flex-direction: column; gap: 2px; }
+.gauge strong { font-size: var(--fs-xl); color: var(--text-primary); }
+.gauge strong small { font-size: var(--fs-sm); color: var(--text-secondary); }
+.gauge span { font-size: var(--fs-sm); color: var(--text-secondary); }
+.gauge .gauge__status { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--accent-danger); font-size: var(--fs-xs); }
+.gauge.is-alert { border-color: var(--accent-danger); }
+.twin__alert {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-success);
+  color: var(--text-primary);
+  background: rgba(110, 231, 168, 0.06);
+  font-size: var(--fs-sm);
+}
+.twin__alert svg { color: var(--accent-success); flex-shrink: 0; }
+.twin__alert.is-on { border-color: var(--accent-danger); background: rgba(255, 77, 109, 0.08); }
+.twin__alert.is-on svg { color: var(--accent-danger); }
+
+.twin__history { padding: var(--space-5); }
+.twin__history-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.twin__history-head h3 { margin: 0; font-size: var(--fs-xl); }
+.twin__tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.twin__tab {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+.twin__tab small { color: var(--text-muted); }
+.twin__tab.is-active { border-color: var(--accent-holo); color: var(--text-primary); background: rgba(94, 231, 255, 0.08); }
+.history { position: relative; }
+.history__svg { width: 100%; height: auto; display: block; touch-action: none; }
+.history__tick { font-family: var(--font-mono); font-size: 10px; fill: var(--text-muted); }
+.history__annotation { font-family: var(--font-body); font-size: 11px; fill: var(--text-primary); }
+.history__tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--fs-xs);
+  pointer-events: none;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.history__tooltip strong { color: var(--text-primary); font-size: var(--fs-sm); }
+.history__tooltip em { color: var(--accent-danger); font-style: normal; }
+.twin__table { margin-top: var(--space-3); font-size: var(--fs-sm); }
+.twin__table summary { cursor: pointer; color: var(--accent-holo); }
+.twin__table table { width: 100%; border-collapse: collapse; margin-top: var(--space-2); }
+.twin__table th, .twin__table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); }
+.twin__table th { color: var(--text-muted); font-weight: 500; font-size: var(--fs-xs); }
+.twin__table tr.is-anomaly td { color: var(--accent-danger); }
+
+.twin__console {
+  border-radius: var(--radius-md);
+  background: #05060a;
+  border: 1px solid #1f2a3a;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-xs);
+}
+.twin__console header { color: var(--accent-holo); margin-bottom: var(--space-2); }
+.twin__console ul { list-style: none; margin: 0; padding: 0; color: #8fd1a0; min-height: 96px; }
+.twin__console li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 980px) {
+  .twin__top { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .twin__gauges { grid-template-columns: 1fr; }
+}

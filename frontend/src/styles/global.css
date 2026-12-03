@@ -1,0 +1,198 @@
+@import './variables.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 20% 10%, var(--bg-marble-veins) 0, transparent 40%),
+    radial-gradient(circle at 80% 80%, var(--bg-marble-veins) 0, transparent 45%),
+    linear-gradient(180deg, var(--bg-primary), #07080d);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 var(--space-3);
+  letter-spacing: 0.01em;
+}
+
+p { margin: 0 0 var(--space-3); }
+
+a { color: var(--accent-holo); }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-holo);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ---------------- Boutons ---------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.7rem 1.3rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-gold);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background var(--dur-fast), transform var(--dur-fast), box-shadow var(--dur-fast), color var(--dur-fast);
+}
+.btn:hover { background: rgba(216, 180, 106, 0.12); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn--primary {
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-soft));
+  color: var(--text-on-gold);
+  border-color: transparent;
+  box-shadow: 0 8px 24px var(--accent-gold-glow);
+}
+.btn--primary:hover { background: linear-gradient(135deg, #e6c682, var(--accent-gold)); }
+.btn--holo { border-color: var(--accent-holo); color: var(--accent-holo); }
+.btn--holo:hover { background: rgba(94, 231, 255, 0.1); box-shadow: var(--shadow-holo); }
+.btn--ghost { border-color: var(--border-subtle); }
+.btn--icon { padding: 0.55rem; border-radius: var(--radius-md); }
+.btn--sm { padding: 0.45rem 0.9rem; font-size: var(--fs-xs); }
+
+/* ---------------- Surfaces ---------------- */
+.panel {
+  background: linear-gradient(180deg, rgba(26, 31, 51, 0.92), rgba(18, 22, 36, 0.95));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(8px);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.mono { font-family: var(--font-mono); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+/* ---------------- Mise en page app ---------------- */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.app-main {
+  flex: 1;
+  position: relative;
+  padding-top: var(--hud-height);
+}
+.view {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) 220px;
+}
+
+/* ---------------- Modales ---------------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 80;
+  padding: var(--space-4);
+  animation: fade-in var(--dur-med) var(--ease-out);
+}
+.modal {
+  width: min(960px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: var(--space-6);
+  animation: rise-in var(--dur-med) var(--ease-out);
+}
+.modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+/* ---------------- Animations ---------------- */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes pulse-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+
+.fade-in { animation: fade-in var(--dur-slow) var(--ease-out); }
+.rise-in { animation: rise-in var(--dur-slow) var(--ease-out) both; }
+
+/* Les souvenirs s'effacent : flou progressif lie a la jauge de lucidite */
+.memory-fade {
+  position: fixed;
+  inset: var(--hud-height) 0 0 0;
+  z-index: 50;
+  pointer-events: none;
+  backdrop-filter: saturate(var(--memory-saturation, 1)) blur(var(--memory-blur, 0px));
+  transition: backdrop-filter 1.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .view { padding: var(--space-5) var(--space-4) 240px; }
+  .modal { padding: var(--space-5); }
+}

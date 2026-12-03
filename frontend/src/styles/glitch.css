@@ -1,0 +1,111 @@
+/* =====================================================================
+   EFFETS "BUG DANS LA MATRICE" - salle Rave / Hard-Tech
+   ===================================================================== */
+
+/* Le guide en etat glitched : aberration chromatique + tremblements */
+.penguin--glitched {
+  animation: glitch-shake 0.28s infinite steps(2, end);
+  filter: drop-shadow(3px 0 0 rgba(255, 46, 136, 0.85)) drop-shadow(-3px 0 0 rgba(94, 231, 255, 0.85));
+}
+.penguin--glitched .penguin__spiral {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes glitch-shake {
+  0% { transform: translate(0, 0) skewX(0deg); }
+  20% { transform: translate(-2px, 1px) skewX(-3deg); }
+  40% { transform: translate(2px, -1px) skewX(2deg); clip-path: inset(10% 0 35% 0); }
+  60% { transform: translate(-1px, 2px); clip-path: inset(0 0 0 0); }
+  80% { transform: translate(1px, -2px) skewX(4deg); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Texte corrompu dans la boite de dialogue */
+.glitch-text {
+  position: relative;
+  color: var(--text-primary);
+  text-shadow: 2px 0 var(--accent-glitch), -2px 0 var(--accent-holo);
+  animation: glitch-flicker 2.4s infinite;
+}
+@keyframes glitch-flicker {
+  0%, 93%, 100% { opacity: 1; }
+  94% { opacity: 0.35; transform: translateX(3px); }
+  96% { opacity: 1; transform: translateX(-2px); }
+}
+
+/* Titre a double couche RGB */
+.glitch-title {
+  position: relative;
+  display: inline-block;
+}
+.glitch-title::before,
+.glitch-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.glitch-title::before {
+  color: var(--accent-glitch);
+  transform: translate(2px, 0);
+  clip-path: inset(0 0 55% 0);
+  animation: glitch-slice 2.2s infinite linear alternate-reverse;
+}
+.glitch-title::after {
+  color: var(--accent-holo);
+  transform: translate(-2px, 0);
+  clip-path: inset(55% 0 0 0);
+  animation: glitch-slice 1.7s infinite linear alternate;
+}
+@keyframes glitch-slice {
+  0% { clip-path: inset(0 0 80% 0); }
+  25% { clip-path: inset(30% 0 40% 0); }
+  50% { clip-path: inset(60% 0 10% 0); }
+  75% { clip-path: inset(15% 0 60% 0); }
+  100% { clip-path: inset(45% 0 30% 0); }
+}
+
+/* Ambiance generale de la salle Rave */
+.rave-room {
+  --rave-a: var(--accent-glitch);
+  --rave-b: var(--accent-holo);
+  --rave-c: var(--accent-violet);
+  position: relative;
+  isolation: isolate;
+}
+.rave-room::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 46, 136, 0.28), transparent 45%),
+    radial-gradient(circle at 80% 60%, rgba(94, 231, 255, 0.22), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(167, 123, 255, 0.3), transparent 50%),
+    #040308;
+  animation: rave-pulse 0.4s infinite alternate;
+}
+.rave-room::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+@keyframes rave-pulse {
+  from { filter: hue-rotate(0deg) brightness(0.9); }
+  to { filter: hue-rotate(25deg) brightness(1.15); }
+}
+
+/* Lignes de balayage pour tout ecran "corrompu" */
+.scanlines {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penguin--glitched { animation: none; }
+  .rave-room::before { animation: none; }
+}
