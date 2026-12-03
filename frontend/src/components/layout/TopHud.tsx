@@ -52,7 +52,7 @@ export function TopHud() {
           <circle cx="32" cy="34" r="9" fill="none" stroke="#5ee7ff" strokeWidth="4" />
         </svg>
         <span className="hud__brand-text">
-          Chrono-Musée <em>2046</em>
+          Boss <em>Time</em>
         </span>
       </button>
 
@@ -85,7 +85,7 @@ export function TopHud() {
             className={`btn btn--icon ${ui.freeExplore ? 'btn--holo' : 'btn--ghost'}`}
             onClick={() => toggle('freeExplore')}
             aria-pressed={ui.freeExplore}
-            title="Mode Exploration Libre : pilotez Tux-46 sur la page"
+            title="Mode Exploration Libre : pilotez Popo sur la page"
             aria-label="Mode Exploration Libre"
           >
             <Icon name="gamepad" />

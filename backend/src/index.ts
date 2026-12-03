@@ -41,7 +41,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`[api] Chrono-Musee 2046 a l'ecoute sur le port ${PORT}`);
+  console.log(`[api] Boss Time a l'ecoute sur le port ${PORT}`);
 });
 
 // Le Chrono-Sensor M-46 emet une mesure a intervalle regulier.

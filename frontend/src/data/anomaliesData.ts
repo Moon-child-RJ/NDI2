@@ -11,7 +11,7 @@ export const ANOMALIES: AnomalyClue[] = [
     doorId: 10,
     hint: 'Un son trop fort peut faire dérailler même le plus digne des guides.',
     revealed:
-      "Salle Rave (étage 2, porte 5) : les basses fréquences corrompent Tux-46, qui cite un « ERREUR_FLUX_1998 » alors que le musée couvre 2006-2046.",
+      "Salle Rave (étage 2, porte 5) : les basses fréquences corrompent Popo, qui cite un « ERREUR_FLUX_1998 » alors que le musée couvre 2006-2046.",
   },
   {
     id: 2,

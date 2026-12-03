@@ -1,7 +1,7 @@
 import type { Floor, FloorId, LockPuzzleType, Room } from '../types/museum';
 
 /* =====================================================================
-   Contenu editorial du Chrono-Musee 2046
+   Contenu editorial de Boss Time
    3 etages, 15 portes. Toute la redaction des salles se modifie ici.
    ===================================================================== */
 
@@ -107,7 +107,7 @@ const DRAFTS: RoomDraft[] = [
     year: '2006 - 2020',
     subtitle: 'Les balises HTML qui ont tissé la mémoire du monde',
     summary:
-      "Le web est une immense bibliothèque écrite en HTML. Dans cette salle, les balises ne sont plus seulement du texte : elles deviennent le terrain de jeu de Tux-46.",
+      "Le web est une immense bibliothèque écrite en HTML. Dans cette salle, les balises ne sont plus seulement du texte : elles deviennent le terrain de jeu de Popo.",
     sections: [
       {
         heading: 'Le web 2.0 et les encyclopédies ouvertes',

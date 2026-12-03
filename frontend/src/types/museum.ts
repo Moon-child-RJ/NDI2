@@ -1,5 +1,5 @@
 /* =====================================================================
-   Types metier du Chrono-Musee 2046
+   Types metier de Boss Time
    ===================================================================== */
 
 export type FloorId = 1 | 2 | 3;
@@ -49,7 +49,7 @@ export interface Room {
   lockPuzzle: LockPuzzleType;
   artifact?: ArtifactKind;
   scene?: AnimationScene;
-  /** Courte phrase de Tux-46 a l'entree de la salle */
+  /** Courte phrase de Popo a l'entree de la salle */
   guideLine: string;
   /** Mention du defi partenaire integre a la salle */
   challenge?: string;

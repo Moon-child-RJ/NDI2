@@ -5,17 +5,17 @@
 
 ## Présentation rapide
 
-Le Chrono-Musée 2046 est un musée virtuel qui expose les réussites de l'Humanité entre 2006 et 2046. Le visiteur revient d'un voyage en 2046 et ses souvenirs s'effacent. Le musée lui-même est « contaminé » par ce voyage temporel : quelques détails ne sont plus à leur place.
+Boss Time est un musée virtuel qui expose les réussites de l'Humanité entre 2006 et 2046. Le visiteur revient d'un voyage en 2046 et ses souvenirs s'effacent. Le musée lui-même est « contaminé » par ce voyage temporel : quelques détails ne sont plus à leur place.
 
 Le visiteur peut les signaler. Chaque anomalie trouvée est consignée dans le **Carnet d'enquête** (icône carnet du HUD) et ravive sa Lucidité Mémorielle (+5). Le carnet donne un indice volontairement vague pour chaque anomalie pas encore trouvée, ce qui rend l'enquête jouable sans piéger le joueur. Les portes concernées passent au statut « Anomalie détectée » sur la mini-carte.
 
-Pour éviter le « clic partout », chaque cartel de salle informative propose un discret lien « Signaler une incohérence sur ce cartel ». Un faux signalement coûte 2 points de lucidité et Tux-46 répond qu'il ne voit rien d'anormal.
+Pour éviter le « clic partout », chaque cartel de salle informative propose un discret lien « Signaler une incohérence sur ce cartel ». Un faux signalement coûte 2 points de lucidité et Popo répond qu'il ne voit rien d'anormal.
 
 ## Nombre exact d'anomalies : **4**
 
 | # | Localisation | Type | Comment la signaler |
 |---|---|---|---|
-| 1 | Étage 2, porte 5 : *Contre-cultures, Raves et Libertés Sonores* | Narrative et visuelle | Cliquer sur Tux-46 en plein bug, au centre de la scène |
+| 1 | Étage 2, porte 5 : *Contre-cultures, Raves et Libertés Sonores* | Narrative et visuelle | Cliquer sur Popo en plein bug, au centre de la scène |
 | 2 | Étage 1, porte 2 : *Le Monde dans la Poche* (2007) | Visuelle (anachronisme) | Cliquer sur le visiteur qui porte un casque dans l'illustration |
 | 3 | Hall d'entrée : horloge temporelle | Contradiction d'information | Cliquer sur l'horloge pendant qu'elle affiche la date impossible |
 | 4 | Étage 2, porte 4 : *La Tuile Solaire Perpétuelle* | Contradiction texte et titre | Lien « Signaler une incohérence sur ce cartel » |
@@ -25,7 +25,7 @@ Pour éviter le « clic partout », chaque cartel de salle informative propose u
 ### Anomalie 1 : le guide qui bugge dans la salle Rave
 
 - **Emplacement :** porte 5 de l'étage 2 (`frontend/src/components/doors/RaveBugRoomView.tsx`).
-- **Description :** à l'entrée de la salle, la boucle Hard-Tech / Acid générée en Web Audio fait « déborder » la matrice. Tux-46 passe en état `glitched` : aberration chromatique, tremblements, yeux en spirale, nom affiché `TUX-46 // ERR`, et dialogues corrompus (leet speak, caractères de bloc, inversions). Il cite notamment `ERREUR_FLUX_1998 : Mémoire non conforme au registre 2046`. Or **1998 est antérieur à la période couverte par le musée** (2006 à 2046).
+- **Description :** à l'entrée de la salle, la boucle Hard-Tech / Acid générée en Web Audio fait « déborder » la matrice. Popo passe en état `glitched` : aberration chromatique, tremblements, yeux en spirale, nom affiché `POPO // ERR`, et dialogues corrompus (leet speak, caractères de bloc, inversions). Il cite notamment `ERREUR_FLUX_1998 : Mémoire non conforme au registre 2046`. Or **1998 est antérieur à la période couverte par le musée** (2006 à 2046).
 - **Mécanisme narratif :** les basses fréquences perturbent le continuum temporel. Le Chrono-Sensor M-46 (salle de contrôle, étage 1, porte 5) enregistre d'ailleurs un pic d'anomalie dans son historique (`POST /api/iot/anomaly`), ce qui fait un indice croisé entre deux salles. En quittant la salle, la musique coupe net, le guide redevient normal et s'excuse de l'interférence.
 - **Intention :** une anomalie spectaculaire mais cohérente avec le thème (la fête comme lieu d'expérimentation qui bouscule les codes). Elle met le joueur en alerte : « si le guide peut bugger, le musée aussi ».
 
@@ -33,7 +33,7 @@ Pour éviter le « clic partout », chaque cartel de salle informative propose u
 
 - **Emplacement :** porte 2 de l'étage 1, illustration d'exposition « 2007 » (`frontend/src/components/doors/RoomArtifact.tsx`, `PocketWorldArtifact`).
 - **Description :** l'illustration sépia montre la file d'attente devant une boutique le jour du lancement des smartphones tactiles. Les visiteurs portent des objets de 2007 : téléphone à clapet, casquette, écouteurs filaires, écharpe. Le quatrième visiteur porte un **casque de réalité mixte à visière** qui n'existera qu'en 2042.
-- **Indices :** le cartel invite à « observer chaque visiteur : chacun porte son époque sur lui ». Tux-46 trouve que l'illustration « a un petit quelque chose d'étrange ». Si on signale le cartel au lieu de l'image, il suggère de regarder plutôt l'illustration.
+- **Indices :** le cartel invite à « observer chaque visiteur : chacun porte son époque sur lui ». Popo trouve que l'illustration « a un petit quelque chose d'étrange ». Si on signale le cartel au lieu de l'image, il suggère de regarder plutôt l'illustration.
 - **Intention :** un anachronisme visuel discret, qui demande d'observer et récompense l'esprit critique sur les sources.
 
 ### Anomalie 3 : le 32 Décembre 2046
@@ -47,7 +47,7 @@ Pour éviter le « clic partout », chaque cartel de salle informative propose u
 
 - **Emplacement :** porte 4 de l'étage 2 (`frontend/src/data/roomsData.ts`, salle id 9).
 - **Description :** le cartel s'intitule **« La Tuile Solaire Perpétuelle »**, mais le sous-titre, le résumé, les deux sections et l'artefact interactif décrivent tous une **turbine hydraulique immergée** (pales lentes, courant de rivière, absence de barrage, « même sans soleil »).
-- **Indices :** Tux-46 hésite : « L'énergie qui coule de source... ou qui tombe du ciel ? Je ne sais plus. » Le carnet indique qu'un cartel du deuxième étage ne parle pas de la même énergie dans son titre et dans son texte.
+- **Indices :** Popo hésite : « L'énergie qui coule de source... ou qui tombe du ciel ? Je ne sais plus. » Le carnet indique qu'un cartel du deuxième étage ne parle pas de la même énergie dans son titre et dans son texte.
 - **Intention :** une contradiction purement textuelle, crédible pour un musée dont les archives se mélangent, qui pousse à lire attentivement plutôt qu'à survoler.
 
 ## Récapitulatif technique

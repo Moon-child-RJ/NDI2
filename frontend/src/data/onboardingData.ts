@@ -25,7 +25,7 @@ export const ONBOARDING_SLIDES: OnboardingSlide[] = [
     eyebrow: 'Étape 2 sur 3',
     title: 'Un musée de 3 étages et 15 portes',
     text:
-      "Le Chrono-Musée expose les réussites de l'Humanité entre 2006 et 2046. Ouvrez les portes dans l'ordre que vous voulez : salles d'exposition, scènes animées, mini-jeux.",
+      "Boss Time expose les réussites de l'Humanité entre 2006 et 2046. Ouvrez les portes dans l'ordre que vous voulez : salles d'exposition, scènes animées, mini-jeux.",
   },
   {
     illustration: 'memory',

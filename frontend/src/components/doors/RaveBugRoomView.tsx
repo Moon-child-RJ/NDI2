@@ -13,7 +13,7 @@ import './doors.css';
    Defi CESI "Bug dans la matrice" : salle Rave / Hard-Tech.
    - Bascule visuelle sombre / neon
    - Boucle Hard-Tech / Acid synthetisee (audioEngine)
-   - Tux-46 passe en etat "glitched" et ses dialogues se corrompent
+   - Popo passe en etat "glitched" et ses dialogues se corrompent
    - A la sortie : musique coupee net, guide restaure et excuses
    ===================================================================== */
 
@@ -97,8 +97,8 @@ export function RaveBugRoomView({ room }: { room: Room }) {
         <button
           className="rave-room__guide"
           onClick={() => reportAnomaly(1)}
-          aria-label="Tux-46 semble dérégler la matrice temporelle"
-          title="Tux-46 ?"
+          aria-label="Popo semble dérégler la matrice temporelle"
+          title="Popo ?"
         >
           <PenguinGuide config={visitor.penguin} expression="glitched" size={170} idPrefix="rave-" />
         </button>

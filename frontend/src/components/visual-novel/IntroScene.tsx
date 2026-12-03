@@ -9,7 +9,7 @@ import type { DialogueChoice } from '../../types/museum';
 import './visual-novel.css';
 
 /* =====================================================================
-   Introduction facon visual novel : arbre de dialogues de Tux-46,
+   Introduction facon visual novel : arbre de dialogues de Popo,
    choix influencant la Lucidite Memorielle, personnalisation du guide.
    ===================================================================== */
 

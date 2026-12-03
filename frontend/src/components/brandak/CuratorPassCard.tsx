@@ -174,7 +174,7 @@ export function CuratorPassCard(props: CuratorPassCardProps) {
             <path d="M0 40V16L20 0l20 16v24" fill="none" stroke="#d8b46a" strokeWidth="4" strokeLinejoin="round" />
             <circle cx="20" cy="24" r="8" fill="none" stroke="#5ee7ff" strokeWidth="3" />
             <text x="58" y="8" fontFamily="JetBrains Mono, monospace" fontSize="14" letterSpacing="4" fill="#d8b46a">
-              CHRONO-MUSÉE 2046
+              BOSS TIME
             </text>
             <text x="58" y="46" fontFamily="Cormorant Garamond, Georgia, serif" fontSize="30" fontWeight="700" fill="#f3ecdd">
               Pass Officiel de Conservateur
@@ -195,7 +195,7 @@ export function CuratorPassCard(props: CuratorPassCardProps) {
               <PenguinGuide config={penguin} expression="proud" size={180} idPrefix="pass-" title="Guide personnalisé" />
             </g>
             <text x="130" y="312" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="12" letterSpacing="3" fill="#b9b2a3">
-              GUIDE : TUX-46
+              GUIDE : POPO
             </text>
           </g>
 
