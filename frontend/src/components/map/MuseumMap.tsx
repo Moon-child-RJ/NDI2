@@ -6,6 +6,7 @@ import { PenguinGuide } from '../visual-novel/PenguinGuide';
 import { DoorLockPuzzle } from '../doors/DoorLockPuzzle';
 import { PopoProfileCard } from '../brandak/PopoProfileCard';
 import { Icon } from '../common/Icon';
+import { audioEngine } from '../../services/audioEngine';
 import {
   cameraX,
   depthScale,
@@ -311,6 +312,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
   /* ---------- Clavier ---------- */
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      audioEngine.autoStartAmbient();
       if (pausedRef.current || isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (KEY_DIRS[k]) {
@@ -398,6 +400,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
     return { x: (e.clientX - rect.left) / scale + camX, y: (e.clientY - rect.top) / scale };
   };
   const onFloorPointer = (e: ReactPointerEvent) => {
+    audioEngine.autoStartAmbient();
     if (paused) return;
     const w = toWorld(e);
     target.current = {
