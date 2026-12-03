@@ -19,12 +19,19 @@
   align-items: center;
   gap: var(--space-3);
   color: var(--accent-gold);
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-soft);
 }
 .onboarding__brand strong {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  letter-spacing: -0.04em;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.03em;
   color: var(--text-primary);
   line-height: 1;
 }
@@ -268,3 +275,7 @@
   .splash, .splash__art, .splash__content, .splash__progress span { animation: none; transition: opacity 200ms linear; }
 }
 .onboarding__brand img.onboarding__logo { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+
+/* ---------------- Carte de profil de Popo ---------------- */
+.popo-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.popo-card__svg { width: min(420px, 100%); height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }
