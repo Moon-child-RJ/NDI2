@@ -142,12 +142,22 @@ export interface VisitorState {
 
 /* ---------------- API ---------------- */
 
-export interface MazeScore {
+/** Entree du Top 10 du Labyrinthe des Archives Oubliees */
+export interface LaserScore {
   id: number;
   username: string;
   score: number;
+  points: number;
+  timeLeft: number;
   timeSeconds: number;
+  mode: 'solo' | 'duo';
   createdAt: string;
+}
+
+export interface LaserGhost {
+  username: string;
+  score: number;
+  ghostPath: [number, number][];
 }
 
 export interface TelemetryReading {

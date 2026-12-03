@@ -1,4 +1,4 @@
-import type { MazeScore, PenguinConfig, TelemetryReading, TelemetryResponse, VisitorState } from '../types/museum';
+import type { LaserGhost, LaserScore, PenguinConfig, TelemetryReading, TelemetryResponse, VisitorState } from '../types/museum';
 
 /* =====================================================================
    Couche d'acces HTTP au backend.
@@ -7,7 +7,7 @@ import type { MazeScore, PenguinConfig, TelemetryReading, TelemetryResponse, Vis
    ===================================================================== */
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '/api';
-const LOCAL_SCORES_KEY = 'chrono-musee:maze-scores';
+const LOCAL_SCORES_KEY = 'chrono-musee:laser-scores';
 const REQUEST_TIMEOUT_MS = 4000;
 
 let online: boolean | null = null;
@@ -111,50 +111,82 @@ export async function saveVisitor(
   }
 }
 
-/* ---------------- Classement du Dedale ---------------- */
+/* ---------------- Labyrinthe des Archives Oubliees : /api/scores/lasergame ---------------- */
 
-function readLocalScores(): MazeScore[] {
+const LOCAL_GHOST_KEY = 'chrono-musee:laser-ghost';
+
+function readLocalScores(): LaserScore[] {
   try {
-    return JSON.parse(localStorage.getItem(LOCAL_SCORES_KEY) ?? '[]') as MazeScore[];
+    return JSON.parse(localStorage.getItem(LOCAL_SCORES_KEY) ?? '[]') as LaserScore[];
   } catch {
     return [];
   }
 }
 
-const sortScores = (scores: MazeScore[]) =>
+const sortScores = (scores: LaserScore[]) =>
   [...scores].sort((a, b) => b.score - a.score || a.timeSeconds - b.timeSeconds);
 
-export async function fetchLeaderboard(): Promise<{ scores: MazeScore[]; source: 'server' | 'local' }> {
+/** Top 10 des Conservateurs (repli local si l'API est injoignable). */
+export async function fetchLaserScores(): Promise<{ scores: LaserScore[]; source: 'server' | 'local' }> {
   try {
-    const scores = await request<MazeScore[]>('/leaderboard');
+    const scores = await request<LaserScore[]>('/scores/lasergame');
     return { scores, source: 'server' };
   } catch {
     return { scores: sortScores(readLocalScores()).slice(0, 10), source: 'local' };
   }
 }
 
-export async function submitScore(
-  username: string,
-  score: number,
-  timeSeconds: number,
-): Promise<{ rank: number; source: 'server' | 'local' }> {
+export interface LaserScoreInput {
+  username: string;
+  points: number;
+  timeLeft: number;
+  score: number;
+  mode: 'solo' | 'duo';
+  ghostPath?: [number, number][];
+}
+
+export async function submitLaserScore(input: LaserScoreInput): Promise<{ rank: number; source: 'server' | 'local' }> {
   try {
-    const res = await request<{ rank: number }>('/leaderboard', {
-      method: 'POST',
-      body: JSON.stringify({ username, score, timeSeconds }),
-    });
+    const res = await request<{ rank: number }>('/scores/lasergame', { method: 'POST', body: JSON.stringify(input) });
     return { rank: res.rank, source: 'server' };
   } catch {
-    const entry: MazeScore = {
+    const entry: LaserScore = {
       id: Date.now(),
-      username,
-      score,
-      timeSeconds,
+      username: input.username,
+      score: input.score,
+      points: input.points,
+      timeLeft: input.timeLeft,
+      timeSeconds: 120 - input.timeLeft,
+      mode: input.mode,
       createdAt: new Date().toISOString(),
     };
     const all = sortScores([...readLocalScores(), entry]).slice(0, 50);
     localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(all));
+    // fantome local : meilleur trajet solo de cet appareil
+    if (input.mode === 'solo' && input.ghostPath) {
+      const current = readLocalGhost();
+      if (!current || current.score < input.score) {
+        localStorage.setItem(LOCAL_GHOST_KEY, JSON.stringify({ username: input.username, score: input.score, ghostPath: input.ghostPath }));
+      }
+    }
     return { rank: all.findIndex((s) => s.id === entry.id) + 1, source: 'local' };
+  }
+}
+
+function readLocalGhost(): LaserGhost | null {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_GHOST_KEY) ?? 'null') as LaserGhost | null;
+  } catch {
+    return null;
+  }
+}
+
+/** Trajet du recordman pour le replay fantome. */
+export async function fetchLaserGhost(): Promise<LaserGhost | null> {
+  try {
+    return await request<LaserGhost>('/scores/lasergame/ghost');
+  } catch {
+    return readLocalGhost();
   }
 }
 
