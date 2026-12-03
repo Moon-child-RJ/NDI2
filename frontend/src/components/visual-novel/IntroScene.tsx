@@ -7,6 +7,8 @@ import { PenguinGuide } from './PenguinGuide';
 import { PenguinCustomizer } from './PenguinCustomizer';
 import type { DialogueChoice } from '../../types/museum';
 import './visual-novel.css';
+import { MuseumBackdrop } from '../scenery/MuseumBackdrop';
+import '../scenery/scenery.css';
 
 /* =====================================================================
    Introduction facon visual novel : arbre de dialogues de Popo,
@@ -43,6 +45,7 @@ export function IntroScene() {
 
   return (
     <div className="intro">
+      <div className="scenery scenery--soft" aria-hidden="true"><MuseumBackdrop elevator /></div>
       <div className="intro__stage" aria-hidden="true">
         <div className="intro__arch" />
         <div className="intro__guide">

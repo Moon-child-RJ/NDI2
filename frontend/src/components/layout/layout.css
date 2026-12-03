@@ -12,9 +12,10 @@
   align-items: center;
   gap: var(--space-5);
   padding: 0 var(--space-5);
-  background: linear-gradient(180deg, rgba(11, 13, 20, 0.95), rgba(11, 13, 20, 0.82));
-  border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(10px);
+  background: rgba(18, 32, 36, 0.72);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 .hud--glitched { border-bottom-color: var(--accent-glitch); }
 .hud__brand {
@@ -33,7 +34,7 @@
   color: var(--text-primary);
   white-space: nowrap;
 }
-.hud__brand-text em { color: var(--accent-gold); font-style: normal; }
+.hud__brand-text em { color: var(--accent-gold); font-style: normal; font-weight: 600; }
 .hud__memory { flex: 1; max-width: 360px; min-width: 140px; }
 .hud__memory-label {
   display: flex;
@@ -44,22 +45,20 @@
   letter-spacing: 0.04em;
 }
 .hud__gauge {
-  height: 8px;
+  height: 6px;
   border-radius: var(--radius-pill);
-  background: rgba(243, 236, 221, 0.08);
+  background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
 }
 .hud__gauge span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent-holo), var(--accent-gold));
+  background: var(--accent-gold);
   transition: width var(--dur-slow) var(--ease-out);
-  background-size: 200% 100%;
-  animation: shimmer 6s linear infinite;
 }
-.hud__gauge--low span { background: linear-gradient(90deg, var(--accent-violet), var(--accent-gold)); }
-.hud__gauge--critical span { background: linear-gradient(90deg, var(--accent-glitch), var(--accent-violet)); animation: pulse-glow 1s infinite; }
+.hud__gauge--low span { background: #ff9f0a; }
+.hud__gauge--critical span { background: var(--accent-danger); animation: pulse-glow 1s infinite; }
 .hud__actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 .hud__notebook { position: relative; }
 .hud__badge {
@@ -99,8 +98,10 @@
   gap: var(--space-2);
   padding: 0.7rem 1rem;
   border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-gold);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-soft);
   font-size: var(--fs-sm);
   animation: rise-in var(--dur-med) var(--ease-out);

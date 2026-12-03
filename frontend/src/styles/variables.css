@@ -1,59 +1,81 @@
 /* =====================================================================
-   CHRONO-MUSEE 2046 - TOKENS DE DESIGN
-   Point d'entree unique de l'identite visuelle. Modifier une valeur ici
-   la propage a toute l'application sans toucher a la logique.
+   BOSS TIME - TOKENS DE DESIGN
+   Ambiance : galerie de musee (murs canard, corniches dorees, marbre)
+   habillee d'une interface sobre facon Apple (verre depoli, typo SF,
+   grands espaces, coins arrondis genereux).
+   Modifier une valeur ici la propage a toute l'application.
    ===================================================================== */
 :root {
   /* --- Fonds --- */
-  --bg-primary: #0b0d14;            /* marbre nuit */
-  --bg-secondary: #121624;
-  --bg-elevated: #1a1f33;
-  --bg-marble-veins: rgba(216, 180, 106, 0.05);
-  --bg-overlay: rgba(6, 8, 14, 0.78);
+  --bg-primary: #0f1d20;            /* nuit de galerie */
+  --bg-secondary: #16282c;
+  --bg-elevated: #1d3237;
+  --bg-marble-veins: rgba(255, 255, 255, 0.04);
+  --bg-overlay: rgba(8, 14, 16, 0.55);
+
+  /* --- Murs du musee (decor) --- */
+  --wall-teal: #2f565c;
+  --wall-teal-dark: #23434a;
+  --wall-teal-light: #3d6a70;
+  --cornice-gold: #d7b46a;
+  --cornice-shadow: #a5823f;
+  --marble-light: #d9e4e2;
+  --marble-mid: #a9bfbd;
+  --pedestal: #8d2343;
+  --pedestal-top: #b8325a;
+  --skylight: #fff3cf;
+
+  /* --- Verre depoli (surfaces d'interface) --- */
+  --glass-bg: rgba(28, 44, 48, 0.62);
+  --glass-bg-strong: rgba(22, 36, 40, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-blur: saturate(180%) blur(24px);
 
   /* --- Accents --- */
-  --accent-gold: #d8b46a;           /* or musee */
-  --accent-gold-soft: #b8975a;
-  --accent-gold-glow: rgba(216, 180, 106, 0.35);
-  --accent-holo: #5ee7ff;           /* cyan holographique */
-  --accent-holo-glow: rgba(94, 231, 255, 0.35);
-  --accent-glitch: #ff2e88;         /* alerte glitch */
-  --accent-violet: #a77bff;
-  --accent-success: #6ee7a8;
-  --accent-danger: #ff5a5a;
+  --accent-gold: #e2bd72;           /* or musee */
+  --accent-gold-soft: #c69a4c;
+  --accent-gold-glow: rgba(226, 189, 114, 0.32);
+  --accent-holo: #64d2ff;           /* bleu systeme facon Apple */
+  --accent-holo-glow: rgba(100, 210, 255, 0.3);
+  --accent-glitch: #ff375f;         /* rose systeme */
+  --accent-violet: #bf5af2;
+  --accent-success: #30d158;
+  --accent-danger: #ff453a;
 
   /* --- Texte --- */
-  --text-primary: #f3ecdd;
-  --text-secondary: #b9b2a3;
-  --text-muted: #7e7a72;
-  --text-on-gold: #1a1408;
+  --text-primary: #f5f2ea;
+  --text-secondary: rgba(245, 242, 234, 0.72);
+  --text-muted: rgba(245, 242, 234, 0.48);
+  --text-on-gold: #1c1608;
 
   /* --- Lignes --- */
-  --border-subtle: rgba(243, 236, 221, 0.1);
-  --border-gold: rgba(216, 180, 106, 0.45);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-gold: rgba(226, 189, 114, 0.45);
 
-  /* --- Etages (teinte d'ambiance de chaque couloir) --- */
-  --floor-1-tint: #1d2a3d;          /* L'Eveil Numerique */
-  --floor-2-tint: #2c2034;          /* Crises et Resilience */
-  --floor-3-tint: #173330;          /* Harmonie */
+  /* --- Etages --- */
+  --floor-1-tint: #2f565c;
+  --floor-2-tint: #4a3550;
+  --floor-3-tint: #2e5446;
 
   /* --- Statuts des portes --- */
-  --door-locked: #6a6458;
+  --door-locked: rgba(245, 242, 234, 0.4);
   --door-unlocked: var(--accent-gold);
   --door-visited: var(--accent-holo);
   --door-anomaly: var(--accent-glitch);
 
-  /* --- Typographie --- */
-  --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  /* --- Typographie (pile systeme Apple, repli Inter) --- */
+  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'New York', ui-serif, 'Cormorant Garamond', Georgia, serif;   /* cartels de musee */
+  --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
-  --fs-lg: 1.25rem;
-  --fs-xl: 1.75rem;
-  --fs-2xl: 2.5rem;
-  --fs-3xl: clamp(2.4rem, 5vw, 4.2rem);
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: clamp(2.6rem, 6vw, 4.8rem);
 
   /* --- Espacements --- */
   --space-1: 0.25rem;
@@ -63,34 +85,36 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-8: 4.5rem;
+  --space-8: 5rem;
 
   /* --- Rayons --- */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-pill: 999px;
-  --radius-door: 120px 120px 6px 6px;
+  --radius-door: 120px 120px 8px 8px;
 
   /* --- Ombres --- */
-  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --shadow-strong: 0 24px 60px rgba(0, 0, 0, 0.55);
-  --shadow-gold: 0 0 0 1px var(--border-gold), 0 12px 40px var(--accent-gold-glow);
+  --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --shadow-strong: 0 30px 80px rgba(0, 0, 0, 0.45);
+  --shadow-gold: 0 0 0 1px var(--border-gold), 0 16px 40px var(--accent-gold-glow);
   --shadow-holo: 0 0 24px var(--accent-holo-glow);
 
   /* --- Mouvements --- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 160ms;
-  --dur-med: 320ms;
+  --dur-fast: 180ms;
+  --dur-med: 340ms;
   --dur-slow: 700ms;
 
   /* --- Decors remplacables (une seule propriete a changer par image HD) --- */
-  --decor-corridor-floor-1: radial-gradient(ellipse at 50% 0%, #2a3c57 0%, transparent 60%);
-  --decor-corridor-floor-2: radial-gradient(ellipse at 50% 0%, #46304f 0%, transparent 60%);
-  --decor-corridor-floor-3: radial-gradient(ellipse at 50% 0%, #1f4d47 0%, transparent 60%);
-  --decor-hall: radial-gradient(ellipse at 50% 20%, #2a2a3f 0%, transparent 65%);
+  --decor-corridor-floor-1: radial-gradient(ellipse at 50% 0%, rgba(255, 243, 207, 0.18) 0%, transparent 60%);
+  --decor-corridor-floor-2: radial-gradient(ellipse at 50% 0%, rgba(255, 243, 207, 0.14) 0%, transparent 60%);
+  --decor-corridor-floor-3: radial-gradient(ellipse at 50% 0%, rgba(255, 243, 207, 0.16) 0%, transparent 60%);
+  --decor-hall: radial-gradient(ellipse at 50% 0%, rgba(255, 243, 207, 0.16) 0%, transparent 65%);
+  --decor-room: linear-gradient(180deg, var(--wall-teal) 0%, var(--wall-teal-dark) 70%, var(--bg-primary) 100%);
 
   /* --- Mise en page --- */
-  --hud-height: 64px;
-  --content-max: 1200px;
+  --hud-height: 60px;
+  --content-max: 1120px;
 }

@@ -68,7 +68,7 @@ function MuseumApp() {
       {showGuide && ui.guide && (
         <DialogueBox
           key={ui.guide.key}
-          speaker={ui.glitched ? 'TUX-46 // ERR' : GUIDE_NAME}
+          speaker={ui.glitched ? 'POPO // ERR' : GUIDE_NAME}
           text={ui.guide.text}
           expression={ui.guide.expression}
           penguin={visitor.penguin}

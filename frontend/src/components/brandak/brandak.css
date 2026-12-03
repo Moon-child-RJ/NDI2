@@ -11,8 +11,9 @@
   justify-content: center;
   gap: var(--space-5);
   padding: var(--space-6) var(--space-4);
-  background: var(--decor-hall);
+  position: relative;
 }
+.onboarding > :not(.scenery) { position: relative; z-index: 1; }
 .onboarding__brand {
   display: flex;
   align-items: center;
@@ -22,16 +23,18 @@
 .onboarding__brand strong {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-2xl);
+  letter-spacing: -0.04em;
   color: var(--text-primary);
   line-height: 1;
 }
 .onboarding__tagline { font-size: var(--fs-sm); color: var(--text-secondary); }
 .onboarding__card {
-  width: min(520px, 100%);
+  width: min(540px, 100%);
   padding: var(--space-6);
   text-align: center;
-  border-color: var(--border-gold);
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg-strong);
 }
 .onboarding__slide { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 .onboarding__art {
@@ -47,7 +50,7 @@
 .brandak-art__ring { transform-origin: 160px 110px; animation: spin 18s linear infinite; }
 .brandak-art__ring--1 { animation-direction: reverse; animation-duration: 12s; }
 .brandak-art__pixel { animation: pulse-glow 2.4s ease-in-out infinite; }
-.onboarding__title { font-size: var(--fs-2xl); margin: 0; }
+.onboarding__title { font-size: clamp(2rem, 4vw, 2.75rem); margin: 0; letter-spacing: -0.035em; }
 .onboarding__text { color: var(--text-secondary); max-width: 42ch; }
 .onboarding__footer {
   display: flex;
@@ -66,23 +69,23 @@
   background: var(--border-subtle);
   transition: width var(--dur-med) var(--ease-out), background var(--dur-med);
 }
-.onboarding__dot.is-active { width: 28px; background: var(--accent-gold); }
+.onboarding__dot.is-active { background: var(--text-primary); }
 .onboarding__nav { display: flex; gap: var(--space-2); }
 .onboarding__label { font-family: var(--font-display); font-size: var(--fs-lg); margin-top: var(--space-3); }
 .onboarding__input {
   width: 100%;
   padding: 0.85rem 1.1rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-gold);
-  background: var(--bg-primary);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
   font-size: var(--fs-lg);
   text-align: center;
   font-family: var(--font-display);
 }
-.onboarding__input:focus { outline: none; box-shadow: 0 0 0 3px var(--accent-gold-glow); }
+.onboarding__input:focus { outline: none; box-shadow: 0 0 0 4px var(--accent-holo-glow); border-color: var(--accent-holo); }
 .onboarding__cta { width: 100%; margin-top: var(--space-2); }
-.onboarding__credit { font-size: var(--fs-xs); color: var(--text-muted); text-align: center; }
+.onboarding__credit { font-size: var(--fs-xs); color: var(--text-secondary); text-align: center; }
 
 /* ---------------- Carte de profil ---------------- */
 .profile-card {
