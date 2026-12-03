@@ -46,10 +46,7 @@ export function TopHud() {
   return (
     <header className={`hud ${ui.glitched ? 'hud--glitched' : ''}`}>
       <button className="hud__brand" onClick={() => go({ name: 'hall' })} aria-label="Retour au hall">
-        <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
-          <path d="M14 50V26L32 12l18 14v24" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" />
-          <circle cx="32" cy="34" r="9" fill="none" stroke="#5ee7ff" strokeWidth="4" />
-        </svg>
+        <img className="hud__brand-icon" src="/brand/app-icon-192.png" alt="" width={30} height={30} />
         <span className="hud__brand-text">
           Boss <em>Time</em>
         </span>
