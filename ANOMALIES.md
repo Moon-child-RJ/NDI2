@@ -38,7 +38,7 @@ Pour éviter le « clic partout », chaque cartel de salle informative propose u
 
 ### Anomalie 3 : le 32 Décembre 2046
 
-- **Emplacement :** hall d'entrée, horloge murale à gauche de l'ascenseur (`frontend/src/components/map/MuseumMap.tsx`). On peut cliquer dessus, ou y amener Popo et appuyer sur `E`.
+- **Emplacement :** hall d'entrée, horloge murale à gauche de l'ascenseur (`frontend/src/components/map/MuseumMap.tsx`). On peut cliquer dessus, ou y amener Popo et appuyer sur `Entrée`.
 - **Description :** l'horloge affiche la date du jour transposée en 2046. **Toutes les 15 secondes**, pendant environ 1,4 seconde, elle affiche la date impossible « 32 Décembre 2046 ». Un léger dédoublement RGB accompagne l'apparition.
 - **Indice du carnet :** « Le hall compte les jours. Mais combien de jours compte un mois ? »
 - **Intention :** une incohérence temporelle fugace, qu'on ne remarque qu'en restant attentif dans le hall. L'horloge n'est cliquable qu'au moment où la date est fausse.
