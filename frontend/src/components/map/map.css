@@ -1,0 +1,494 @@
+/* =====================================================================
+   Map jouable : hall et galeries. Le decor reprend la galerie de
+   reference (verriere, murs bleu canard, corniches dorees, marbre,
+   socles cramoisis). Chaque surface est une classe dediee pour pouvoir
+   etre remplacee par une image HD en changeant un seul background.
+   ===================================================================== */
+
+.museum-map {
+  position: relative;
+  height: calc(100dvh - var(--hud-height));
+  min-height: 420px;
+  overflow: hidden;
+  background: #0d1a1d;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  --wall: var(--wall-teal);
+  --wall-dark: var(--wall-teal-dark);
+}
+.museum-map--level-2 { --wall: #4f3c57; --wall-dark: #3a2b40; }
+.museum-map--level-3 { --wall: #2f5a4b; --wall-dark: #224438; }
+
+.map-defs { position: absolute; }
+
+.map-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* ---------------- Mur ---------------- */
+.map-wall {
+  position: absolute;
+  inset: 0 0 auto 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 419px, rgba(0, 0, 0, 0.12) 419px 421px, transparent 421px 420px),
+    linear-gradient(180deg, var(--wall) 0%, var(--wall-dark) 100%);
+}
+.map-wall__skylight {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 74px;
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 50, 30, 0.55) 0 4px, transparent 4px 96px),
+    repeating-linear-gradient(180deg, rgba(60, 50, 30, 0.45) 0 3px, transparent 3px 37px),
+    linear-gradient(180deg, #fff8df 0%, #f3dfa8 100%);
+  box-shadow: 0 12px 60px rgba(255, 236, 180, 0.35);
+}
+.map-wall__cornice {
+  position: absolute;
+  top: 74px;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: linear-gradient(180deg, #f1d595 0%, var(--cornice-gold) 45%, var(--cornice-shadow) 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.map-wall__wainscot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92px;
+  background:
+    linear-gradient(180deg, var(--cornice-gold) 0 4px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 140px),
+    rgba(0, 0, 0, 0.22);
+  border-bottom: 6px solid var(--cornice-gold);
+}
+
+/* ---------------- Sol ---------------- */
+.map-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 18%),
+    repeating-linear-gradient(90deg, rgba(120, 140, 138, 0.25) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(180deg, rgba(120, 140, 138, 0.2) 0 1px, transparent 1px 72px),
+    linear-gradient(180deg, #b7c8c5 0%, #dfe8e6 55%, #eef3f2 100%);
+}
+.map-floor::after {
+  /* reflet du mur sur le marbre poli */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 90px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wall) 45%, transparent), transparent);
+  pointer-events: none;
+}
+.map-floor__carpet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 220px;
+  background:
+    linear-gradient(90deg, var(--cornice-gold) 0 6px, transparent 6px calc(100% - 6px), var(--cornice-gold) calc(100% - 6px)),
+    linear-gradient(180deg, #6e1a33, var(--pedestal));
+  opacity: 0.9;
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+/* ---------------- Tableaux ---------------- */
+.map-painting {
+  position: absolute;
+  padding: 10px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #f3d791, var(--cornice-gold) 40%, var(--cornice-shadow));
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+.map-painting span { display: block; width: 100%; height: 100%; box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.4); }
+.map-painting--1 span { background: radial-gradient(circle at 70% 30%, #ffd27a 0 14%, transparent 15%), linear-gradient(180deg, #f39c6b 0%, #c4566a 50%, #3b3a6b 100%); }
+.map-painting--2 span { background: radial-gradient(circle at 50% 38%, #e9d8c4 0 22%, transparent 23%), linear-gradient(180deg, #4b5d73, #20283a); }
+.map-painting--3 span { background: linear-gradient(160deg, transparent 0 55%, #2d6a4f 56%), linear-gradient(180deg, #9fd3e8, #e8f4f2); }
+.map-painting--4 span { background: conic-gradient(from 45deg at 50% 50%, #ff375f, #ffd27a, #64d2ff, #bf5af2, #ff375f); filter: saturate(70%); }
+.map-painting--5 span { background: linear-gradient(180deg, transparent 0 62%, #1f4e5f 63%), radial-gradient(circle at 30% 50%, #fff3cf 0 10%, transparent 11%), linear-gradient(180deg, #0e2a47, #3e6d8f); }
+
+/* ---------------- Titre du hall ---------------- */
+.map-hall-title {
+  position: absolute;
+  top: 106px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.map-hall-title__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  background: linear-gradient(180deg, #fbe7b3, var(--cornice-gold) 60%, var(--cornice-shadow));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+.map-hall-title__tag {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: rgba(255, 243, 207, 0.8);
+}
+
+/* ---------------- Points d'interet ---------------- */
+.map-hotspot,
+.map-door,
+.map-elevator {
+  position: absolute;
+  transform: translateX(-50%);
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.map-hotspot--clock { top: 196px; }
+.map-clock { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.map-clock__face { width: 120px; height: 120px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4)); }
+.map-clock__date {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 20, 22, 0.55);
+  border: 1px solid var(--border-gold);
+  color: var(--skylight);
+  white-space: nowrap;
+}
+.map-clock.is-impossible .map-clock__date {
+  color: var(--accent-glitch);
+  border-color: var(--accent-glitch);
+  text-shadow: 1px 0 rgba(255, 55, 95, 0.6), -1px 0 rgba(100, 210, 255, 0.6);
+}
+
+/* Ascenseur dore */
+.map-elevator {
+  top: 206px;
+  width: 190px;
+  height: 224px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.map-elevator__indicator {
+  width: 56px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #1b1408;
+  color: #ffcf6b;
+  font-size: 16px;
+  box-shadow: 0 0 0 3px var(--cornice-gold);
+  margin-bottom: 10px;
+}
+.map-elevator__doors {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 10px 10px 0;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #f6dc9a, var(--cornice-shadow));
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+.map-elevator__doors span {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 14px),
+    linear-gradient(180deg, #e9c779 0%, #b88a3e 100%);
+  transition: transform var(--dur-med) var(--ease-out);
+}
+.map-elevator.is-near .map-elevator__doors span:first-child,
+.map-elevator:hover .map-elevator__doors span:first-child { transform: translateX(-10%); }
+.map-elevator.is-near .map-elevator__doors span:last-child,
+.map-elevator:hover .map-elevator__doors span:last-child { transform: translateX(10%); }
+
+/* Portes des salles */
+.map-door {
+  top: 104px;
+  width: 170px;
+  height: 326px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  --door-color: var(--door-locked);
+}
+.map-door--unlocked { --door-color: var(--door-unlocked); }
+.map-door--visited { --door-color: var(--door-visited); }
+.map-door--anomaly { --door-color: var(--door-anomaly); }
+.map-door__plaque {
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(248, 245, 238, 0.94);
+  color: #1d2426;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+.map-door__number { font-size: 11px; color: var(--cornice-shadow); }
+.map-door__title {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.15;
+  font-weight: 600;
+  text-align: center;
+}
+.map-door__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--door-color) 70%, #1d2426);
+}
+.map-door--locked .map-door__status { color: #6b7375; }
+.map-door__arch {
+  flex: 1;
+  width: 150px;
+  position: relative;
+  display: flex;
+  perspective: 500px;
+  border: 8px solid var(--cornice-gold);
+  border-bottom: 0;
+  border-radius: 75px 75px 0 0;
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--door-color) 70%, transparent), #0c1416 70%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transition: box-shadow var(--dur-med) var(--ease-out);
+}
+.map-door__leaf {
+  flex: 1;
+  background:
+    linear-gradient(180deg, transparent 0 30%, rgba(0, 0, 0, 0.15) 30% 32%, transparent 32% 62%, rgba(0, 0, 0, 0.15) 62% 64%, transparent 64%),
+    linear-gradient(180deg, #6b4a2a, #3e2a17);
+  transition: transform var(--dur-med) var(--ease-out);
+}
+.map-door__leaf--l { transform-origin: left center; border-right: 1px solid rgba(0, 0, 0, 0.4); }
+.map-door__leaf--r { transform-origin: right center; }
+.map-door:not(.map-door--locked) .map-door__leaf--l { transform: rotateY(-38deg); }
+.map-door:not(.map-door--locked) .map-door__leaf--r { transform: rotateY(38deg); }
+.map-door.is-near .map-door__arch,
+.map-door:hover .map-door__arch,
+.map-door:focus-visible .map-door__arch { box-shadow: 0 0 0 3px var(--door-color), 0 0 44px var(--door-color); }
+
+/* ---------------- Socles et statues ---------------- */
+.map-pedestal {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.map-pedestal__statue { display: block; width: 84px; margin-bottom: -2px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3)); }
+.map-pedestal__statue svg { display: block; width: 100%; height: auto; }
+.map-pedestal__statue--figure { width: 70px; }
+.map-pedestal__block {
+  width: 96px;
+  height: 112px;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, var(--cornice-gold) 0 8px, var(--pedestal-top) 8px 22px, var(--pedestal) 22px calc(100% - 10px), var(--cornice-gold) calc(100% - 10px));
+  box-shadow: 0 16px 18px -8px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------------- Popo ---------------- */
+.map-popo {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.map-popo__shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(64px * var(--popo-scale));
+  height: calc(16px * var(--popo-scale));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.35), transparent 70%);
+}
+.map-popo__sprite {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) scale(calc(var(--popo-scale) * var(--popo-facing)), var(--popo-scale));
+}
+.map-popo__sprite svg { display: block; }
+.map-popo.is-walking .map-popo__sprite svg { animation: popo-waddle 0.36s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes popo-waddle {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-4px); }
+}
+
+/* ---------------- Interface en verre ---------------- */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-soft);
+}
+.map-ui { position: absolute; z-index: 5; }
+.map-ui--info {
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  max-width: min(360px, 60vw);
+}
+.map-ui--info strong { font-family: var(--font-display); font-size: var(--fs-lg); letter-spacing: -0.01em; }
+.map-ui--prompt {
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  animation: rise-in var(--dur-med) var(--ease-out);
+  max-width: calc(100vw - 2rem);
+}
+.map-ui kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+}
+.map-ui--help {
+  right: var(--space-4);
+  top: var(--space-4);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 300px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.map-ui--help kbd { min-width: 0; height: 20px; font-size: 11px; border-radius: 6px; }
+
+/* Croix directionnelle (ecrans tactiles) */
+.map-pad {
+  position: absolute;
+  z-index: 5;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: none;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 4px;
+}
+.map-pad button {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--text-primary);
+  touch-action: none;
+}
+.map-pad__up { grid-column: 2; grid-row: 1; }
+.map-pad__left { grid-column: 1; grid-row: 2; }
+.map-pad__right { grid-column: 3; grid-row: 2; }
+.map-pad__down { grid-column: 2; grid-row: 3; }
+@media (pointer: coarse) {
+  .map-pad { display: grid; }
+  .map-ui--help { display: none; }
+}
+
+/* Selecteur d'etage de l'ascenseur */
+.map-elevator-panel {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+}
+.map-elevator-panel h2 { margin: var(--space-1) 0 0; font-size: var(--fs-2xl); }
+.map-elevator-panel__list { display: flex; flex-direction: column; gap: var(--space-2); }
+.map-elevator-panel__floor {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast), transform var(--dur-fast);
+}
+.map-elevator-panel__floor:hover:not(:disabled),
+.map-elevator-panel__floor:focus-visible { background: rgba(255, 255, 255, 0.12); transform: translateX(4px); }
+.map-elevator-panel__floor:disabled { cursor: default; opacity: 0.7; }
+.map-elevator-panel__num {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f6dc9a, var(--cornice-shadow));
+  color: var(--text-on-gold);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+}
+.map-elevator-panel__body { display: flex; flex-direction: column; gap: 2px; }
+.map-elevator-panel__body span { font-size: var(--fs-xs); color: var(--text-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .map-popo.is-walking .map-popo__sprite svg { animation: none; }
+}

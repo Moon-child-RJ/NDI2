@@ -122,8 +122,9 @@ export interface AnomalyClue {
 export type View =
   | { name: 'onboarding' }
   | { name: 'intro' }
-  | { name: 'hall' }
-  | { name: 'corridor'; floor: FloorId }
+  /** spawn : point d'apparition de Popo sur la map ('entrance', 'elevator', 'door-N') */
+  | { name: 'hall'; spawn?: string }
+  | { name: 'corridor'; floor: FloorId; spawn?: string }
   | { name: 'room'; roomId: number };
 
 export interface VisitorState {

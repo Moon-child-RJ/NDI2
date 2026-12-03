@@ -59,7 +59,6 @@ interface UiState {
   mapOpen: boolean;
   notebookOpen: boolean;
   customizerOpen: boolean;
-  freeExplore: boolean;
   glitched: boolean;
   guide: GuideLine | null;
   toasts: Toast[];
@@ -81,7 +80,7 @@ type Action =
   | { type: 'lucidity'; delta: number }
   | { type: 'find-anomaly'; id: AnomalyId }
   | { type: 'add-fragment' }
-  | { type: 'toggle'; key: 'mapOpen' | 'notebookOpen' | 'customizerOpen' | 'freeExplore'; value?: boolean }
+  | { type: 'toggle'; key: 'mapOpen' | 'notebookOpen' | 'customizerOpen'; value?: boolean }
   | { type: 'glitch'; value: boolean }
   | { type: 'say'; line: GuideLine | null }
   | { type: 'toast'; toast: Toast }
@@ -106,7 +105,7 @@ function reducer(state: State, action: Action): State {
     case 'set-penguin':
       return { ...state, visitor: { ...visitor, penguin: action.config } };
     case 'go':
-      return { ...state, ui: { ...ui, view: action.view, mapOpen: false, freeExplore: false } };
+      return { ...state, ui: { ...ui, view: action.view, mapOpen: false } };
     case 'unlock':
       return { ...state, visitor: { ...visitor, unlockedDoors: addUnique(visitor.unlockedDoors, action.doorId) } };
     case 'visit': {
@@ -182,7 +181,6 @@ function initState(fresh = false): State {
       mapOpen: false,
       notebookOpen: false,
       customizerOpen: false,
-      freeExplore: false,
       glitched: false,
       guide: null,
       toasts: [],
@@ -203,7 +201,7 @@ interface MuseumApi {
   adjustLucidity: (delta: number) => void;
   reportAnomaly: (id: AnomalyId) => void;
   addFragment: () => void;
-  toggle: (key: 'mapOpen' | 'notebookOpen' | 'customizerOpen' | 'freeExplore', value?: boolean) => void;
+  toggle: (key: 'mapOpen' | 'notebookOpen' | 'customizerOpen', value?: boolean) => void;
   setGlitched: (value: boolean) => void;
   say: (text: string, expression?: PenguinExpression) => void;
   hush: () => void;
