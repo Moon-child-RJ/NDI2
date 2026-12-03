@@ -1,0 +1,191 @@
+/* =====================================================================
+   Gabarits Brandak : onboarding, carte de profil, etats vides, pass.
+   ===================================================================== */
+
+/* ---------------- Onboarding ---------------- */
+.onboarding {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4);
+  background: var(--decor-hall);
+}
+.onboarding__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--accent-gold);
+}
+.onboarding__brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  color: var(--text-primary);
+  line-height: 1;
+}
+.onboarding__tagline { font-size: var(--fs-sm); color: var(--text-secondary); }
+.onboarding__card {
+  width: min(520px, 100%);
+  padding: var(--space-6);
+  text-align: center;
+  border-color: var(--border-gold);
+}
+.onboarding__slide { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.onboarding__art {
+  width: 100%;
+  aspect-ratio: 32 / 22;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 40%, rgba(94, 231, 255, 0.08), transparent 70%), var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  margin-bottom: var(--space-3);
+}
+.brandak-art { width: 100%; height: 100%; display: block; }
+.brandak-art__ring { transform-origin: 160px 110px; animation: spin 18s linear infinite; }
+.brandak-art__ring--1 { animation-direction: reverse; animation-duration: 12s; }
+.brandak-art__pixel { animation: pulse-glow 2.4s ease-in-out infinite; }
+.onboarding__title { font-size: var(--fs-2xl); margin: 0; }
+.onboarding__text { color: var(--text-secondary); max-width: 42ch; }
+.onboarding__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-5);
+  gap: var(--space-3);
+}
+.onboarding__dots { display: flex; gap: 8px; }
+.onboarding__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--border-subtle);
+  transition: width var(--dur-med) var(--ease-out), background var(--dur-med);
+}
+.onboarding__dot.is-active { width: 28px; background: var(--accent-gold); }
+.onboarding__nav { display: flex; gap: var(--space-2); }
+.onboarding__label { font-family: var(--font-display); font-size: var(--fs-lg); margin-top: var(--space-3); }
+.onboarding__input {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-gold);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--fs-lg);
+  text-align: center;
+  font-family: var(--font-display);
+}
+.onboarding__input:focus { outline: none; box-shadow: 0 0 0 3px var(--accent-gold-glow); }
+.onboarding__cta { width: 100%; margin-top: var(--space-2); }
+.onboarding__credit { font-size: var(--fs-xs); color: var(--text-muted); text-align: center; }
+
+/* ---------------- Carte de profil ---------------- */
+.profile-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  background:
+    linear-gradient(135deg, rgba(94, 231, 255, 0.12), rgba(167, 123, 255, 0.1) 50%, rgba(216, 180, 106, 0.14)),
+    var(--bg-primary);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-gold);
+}
+.profile-card__avatar {
+  flex-shrink: 0;
+  width: 96px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: rgba(11, 13, 20, 0.7);
+}
+.profile-card__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-card__label { font-size: var(--fs-xs); letter-spacing: 0.2em; color: var(--text-muted); }
+.profile-card__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile-card__meta { font-size: var(--fs-sm); color: var(--text-secondary); }
+.profile-card__badge {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent-holo);
+  border: 1px solid var(--accent-holo);
+}
+
+/* ---------------- Etat vide ---------------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--space-5) var(--space-4);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+.empty-state__title { font-size: var(--fs-lg); margin: var(--space-3) 0 var(--space-1); }
+.empty-state__text { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 36ch; }
+
+/* ---------------- Badges de participation ---------------- */
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+.badge-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  background: rgba(243, 236, 221, 0.02);
+}
+.badge-tile svg { opacity: 0.35; }
+.badge-tile strong { color: var(--text-secondary); font-family: var(--font-display); font-size: var(--fs-md); }
+.badge-tile.is-earned {
+  border-color: var(--border-gold);
+  background: linear-gradient(180deg, rgba(216, 180, 106, 0.12), transparent);
+  color: var(--text-secondary);
+}
+.badge-tile.is-earned svg { opacity: 1; }
+.badge-tile.is-earned strong { color: var(--accent-gold); }
+
+/* ---------------- Pass ---------------- */
+.pass { display: flex; flex-direction: column; gap: var(--space-4); align-items: center; }
+.pass__frame {
+  width: 100%;
+  max-width: 900px;
+  border-radius: 28px;
+  box-shadow: var(--shadow-strong), 0 0 60px rgba(94, 231, 255, 0.12);
+  transform: perspective(1400px) rotateX(4deg);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.pass__frame:hover { transform: perspective(1400px) rotateX(0deg) translateY(-4px); }
+.pass__svg { display: block; width: 100%; height: auto; }
+.pass__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
