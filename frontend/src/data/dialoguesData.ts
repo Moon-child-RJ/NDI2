@@ -1,11 +1,11 @@
 import type { DialogueTree, PenguinExpression } from '../types/museum';
 
 /* =====================================================================
-   Arbres de dialogues de Tux-46 (style visual novel)
+   Arbres de dialogues de Popo (style visual novel)
    {name} est remplace par le pseudonyme du visiteur.
    ===================================================================== */
 
-export const GUIDE_NAME = 'Tux-46';
+export const GUIDE_NAME = 'Popo';
 
 export const INTRO_DIALOGUE: DialogueTree = {
   start: {
@@ -13,7 +13,7 @@ export const INTRO_DIALOGUE: DialogueTree = {
     speaker: GUIDE_NAME,
     expression: 'happy',
     text:
-      "Ah, vous voilà enfin, {name} ! Bienvenue au Chrono-Musée, le Musée des Réussites de l'Humanité. Je suis Tux-46, conservateur en chef. Et pingouin, accessoirement.",
+      "Ah, vous voilà enfin, {name} ! Bienvenue à Boss Time, le Musée des Réussites de l'Humanité. Je suis Popo, conservateur en chef. Et pingouin, accessoirement.",
     choices: [
       { label: 'Où suis-je exactement ?', next: 'where', lucidity: 5 },
       { label: 'Je me souviens de tout, pas besoin de guide.', next: 'overconfident', lucidity: -5 },

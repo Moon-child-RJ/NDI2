@@ -41,7 +41,7 @@ export function OnboardingScreen({ penguin, onComplete }: OnboardingScreenProps)
           </svg>
         </span>
         <div>
-          <strong>Chrono-Musée 2046</strong>
+          <strong>Boss Time</strong>
           <span className="onboarding__tagline">Le Musée des Réussites de l'Humanité</span>
         </div>
       </div>

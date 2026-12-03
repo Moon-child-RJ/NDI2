@@ -5,7 +5,7 @@ import { Icon } from '../common/Icon';
 import './visual-novel.css';
 
 /* =====================================================================
-   Personnalisation initiale du guide Tux-46 (plumage, couvre-chef,
+   Personnalisation initiale du guide Popo (plumage, couvre-chef,
    accessoire). La configuration est sauvegardee et appliquee partout.
    ===================================================================== */
 
@@ -49,7 +49,7 @@ export function PenguinCustomizer({ initial, onSave, onCancel }: PenguinCustomiz
         <header className="modal__header">
           <div>
             <span className="eyebrow">Atelier du conservateur</span>
-            <h2 id="customizer-title">Personnaliser Tux-46</h2>
+            <h2 id="customizer-title">Personnaliser Popo</h2>
           </div>
           <button className="btn btn--icon btn--ghost" onClick={onCancel} aria-label="Fermer">
             <Icon name="close" />
@@ -61,7 +61,7 @@ export function PenguinCustomizer({ initial, onSave, onCancel }: PenguinCustomiz
             <div className="customizer__pedestal">
               <PenguinGuide config={config} expression="proud" size={220} idPrefix="custom-" />
             </div>
-            <p className="customizer__caption mono">TUX-46 / CONSERVATEUR EN CHEF</p>
+            <p className="customizer__caption mono">POPO / CONSERVATEUR EN CHEF</p>
           </div>
 
           <div className="customizer__controls">

@@ -15,7 +15,7 @@ import {
 import './games.css';
 
 /* =====================================================================
-   Defi ESIEA "Le pingouin prend la page" : Tux-46 sort de sa boite de
+   Defi ESIEA "Le pingouin prend la page" : Popo sort de sa boite de
    dialogue et devient un personnage pilotable sur les vraies balises
    HTML du conteneur (titres = plateformes, boutons = ressorts,
    asides = echelles, paragraphes = Fragments de Memoire).
@@ -191,9 +191,9 @@ export function PenguinDomGame({ containerRef, onExit }: PenguinDomGameProps) {
       )}
       <div className="dom-game__hud panel" data-dom-ignore role="region" aria-label="Commandes du pingouin">
         <div className="dom-game__hud-row">
-          <span className="eyebrow">Tux-46 prend la page</span>
+          <span className="eyebrow">Popo prend la page</span>
           <button className="btn btn--ghost btn--sm" onClick={onExit}>
-            <Icon name="close" size={14} /> Rappeler Tux-46
+            <Icon name="close" size={14} /> Rappeler Popo
           </button>
         </div>
         <p className="dom-game__keys">

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Moteur audio du Chrono-Musee (Web Audio API, aucune dependance).
+   Moteur audio de Boss Time (Web Audio API, aucune dependance).
    - Ambiance musee : nappe douce + carillons aleatoires.
    - Salle Rave : boucle Hard-Tech / Acid Techno synthetisee en direct
      (kick sature, charleston, clap, ligne de basse acide 303).

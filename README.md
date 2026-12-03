@@ -1,10 +1,10 @@
-# Chrono-Musée 2046
+# Boss Time
 
 **Le Musée des Réussites de l'Humanité (2006 - 2046)** : Nuit de l'Info 2026, 20e édition.
 
 ![Aperçu](frontend/public/og-image.png)
 
-> Vous avez saisi n'importe quoi dans le prompt d'une obscure IA et vous voilà projeté en 2046. De retour en 2026, vos souvenirs du futur s'effacent déjà. Guidé par **Tux-46**, pingouin conservateur en chef, explorez un musée virtuel de 3 étages et 15 portes pour raviver et sauvegarder les inventions, découvertes et aventures humaines de ces quarante années, et les transmettre aux Nuitudiants d'aujourd'hui.
+> Vous avez saisi n'importe quoi dans le prompt d'une obscure IA et vous voilà projeté en 2046. De retour en 2026, vos souvenirs du futur s'effacent déjà. Guidé par **Popo**, pingouin conservateur en chef, explorez un musée virtuel de 3 étages et 15 portes pour raviver et sauvegarder les inventions, découvertes et aventures humaines de ces quarante années, et les transmettre aux Nuitudiants d'aujourd'hui.
 
 ## Sommaire
 
@@ -20,12 +20,12 @@
 
 ## 1. Le projet et le sujet
 
-Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2006 et 2046, « ouvert à toutes et tous », alors que nos souvenirs du futur s'effacent. Le Chrono-Musée en fait une expérience jouable :
+Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2006 et 2046, « ouvert à toutes et tous », alors que nos souvenirs du futur s'effacent. Boss Time en fait une expérience jouable :
 
 | Mécanique | Lien avec le sujet |
 |---|---|
 | **Jauge de Lucidité Mémorielle** (HUD) | Les souvenirs s'effacent : la jauge baisse d'un point toutes les 30 s et la page se désature puis se floute quand elle est basse. Chaque salle visitée, chaque fragment ou anomalie trouvée la ravive. |
-| **Visual novel avec Tux-46** | Introduction avec choix de réponses qui influencent la jauge, puis question obligatoire : *« Souhaitez-vous personnaliser l'apparence de votre guide avant de débuter la visite ? »* |
+| **Visual novel avec Popo** | Introduction avec choix de réponses qui influencent la jauge, puis question obligatoire : *« Souhaitez-vous personnaliser l'apparence de votre guide avant de débuter la visite ? »* |
 | **3 étages, 15 portes** | Étage 1 *L'Éveil Numérique et Collectif* (2006-2020), Étage 2 *Crises, Résilience et Ingéniosité* (2020-2035), Étage 3 *L'Harmonie Technologique et Sociale* (2035-2046). Exploration libre, dans n'importe quel ordre. |
 | **Ouverture Point & Click** | Chaque porte fermée se déverrouille par une micro-interaction du couloir : tableau pivotant, horloge à aligner, statue d'inventeur à réveiller, badge holographique à scanner. |
 | **Mini-carte** | Plan en coupe des 3 étages, statut en temps réel de chaque porte (Verrouillée, Déverrouillée, Visitée, Anomalie détectée), téléportation. |
@@ -40,7 +40,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 ### Défi 1 : Le pingouin prend la page (ESIEA Paris / Kernel Panic Systems)
 
 - **Où :** étage 1, porte 3 *La Bibliothèque Vivante du Web*, et **Mode Exploration Libre** (icône manette du HUD) dans le hall et tous les couloirs.
-- **Quoi :** Tux-46, avec sa personnalisation, quitte la boîte de dialogue et devient un personnage pilotable (Flèches ou ZQSD, Espace pour sauter, Échap pour le rappeler, boutons tactiles sur mobile).
+- **Quoi :** Popo, avec sa personnalisation, quitte la boîte de dialogue et devient un personnage pilotable (Flèches ou ZQSD, Espace pour sauter, Échap pour le rappeler, boutons tactiles sur mobile).
 - **Physique DOM** (`frontend/src/engine/domPhysics.ts`) : un moteur 2D léger relit toutes les 250 ms les vraies balises de la page avec `Element.getBoundingClientRect()` :
   - `<h1>`, `<h2>`, `<h3>` : plateformes solides (traversables par dessous) ;
   - `<aside>` et `[data-ladder]` : échelles (conteneurs verticaux) ;
@@ -51,7 +51,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 ### Défi 2 : Bug dans la Matrice (CESI Saint-Nazaire)
 
 - **Salle principale :** étage 2, porte 5 *Contre-cultures, Raves et Libertés Sonores*. L'ambiance bascule en néon sombre, une boucle **Hard-Tech / Acid Techno** est synthétisée en direct en Web Audio (`frontend/src/services/audioEngine.ts`, 152 BPM : kick saturé, charleston, clap, ligne acide 303 avec glissandos et filtre résonant), avec volume et coupure accessibles et un visualiseur spectral.
-- Tux-46 passe en état `glitched` (aberration chromatique, tremblements, yeux en spirale, dialogues corrompus de type `ERREUR_FLUX_1998`). En sortant, la musique coupe net, le guide redevient normal et s'excuse.
+- Popo passe en état `glitched` (aberration chromatique, tremblements, yeux en spirale, dialogues corrompus de type `ERREUR_FLUX_1998`). En sortant, la musique coupe net, le guide redevient normal et s'excuse.
 - **3 anomalies discrètes supplémentaires** dans le reste du musée, plus un **carnet d'enquête** avec indices.
 - **Livrable :** voir [`ANOMALIES.md`](ANOMALIES.md) (4 anomalies, localisation, description, intention). À lire **après** l'évaluation.
 
@@ -142,7 +142,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 | Le fond d'un couloir ou du hall | `variables.css` | Remplacer `--decor-corridor-floor-1` (ou 2, 3, `--decor-hall`) par `url('/decors/etage1.jpg') center/cover`. |
 | Le fond des portes | `frontend/src/components/layout/layout.css` | `.door--floor-1 .door__arch { --door-bg: url('/decors/porte.jpg'); }` (une seule propriété). |
 | Les décors à côté des portes | `layout.css` | `.door__decor--painting { background-image: url(...) }` (classes `--painting`, `--clock`, `--statue`, `--badge`). |
-| Le pingouin | `frontend/src/components/visual-novel/PenguinGuide.tsx` | Chaque partie est un groupe `<g id="tux-body">`, `tux-eyes`, `tux-beak`, `tux-wings`, `tux-belly`, `tux-headwear`, `tux-accessory`... Remplaçable par une `<image>` SVG. |
+| Le pingouin | `frontend/src/components/visual-novel/PenguinGuide.tsx` | Chaque partie est un groupe `<g id="popo-body">`, `popo-eyes`, `popo-beak`, `popo-wings`, `popo-belly`, `popo-headwear`, `popo-accessory`... Remplaçable par une `<image>` SVG. |
 | Les options de personnalisation | `PenguinCustomizer.tsx` | Tableaux `PLUMAGE_OPTIONS`, `HEADWEAR_OPTIONS`, `ACCESSORY_OPTIONS`. |
 | Le contenu des salles | `frontend/src/data/roomsData.ts` | Titre, année, textes, type de salle, artefact, mécanisme d'ouverture. |
 | Les dialogues | `frontend/src/data/dialoguesData.ts` | Arbre `INTRO_DIALOGUE` (choix, effet sur la lucidité), lignes du bug, excuses. |
