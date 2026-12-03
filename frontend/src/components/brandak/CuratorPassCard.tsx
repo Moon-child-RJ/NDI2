@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
-import QRCode from 'qrcode';
 import type { PenguinConfig } from '../../types/museum';
 import { PenguinGuide } from '../visual-novel/PenguinGuide';
 import { Icon } from '../common/Icon';
+import { BrandQrCode, useDataUrl } from './BrandQrCode';
 import './brandak.css';
 
 /* =====================================================================
@@ -41,29 +41,18 @@ function checksum(input: string): string {
   return (h >>> 0).toString(36).toUpperCase().padStart(7, '0').slice(0, 7);
 }
 
-function qrPath(text: string): { d: string; size: number } {
-  const qr = QRCode.create(text, { errorCorrectionLevel: 'M' });
-  const size = qr.modules.size;
-  let d = '';
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (qr.modules.get(x, y)) d += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-  return { d, size };
-}
-
 export function CuratorPassCard(props: CuratorPassCardProps) {
   const { username, visitorId, penguin, doorsExplored, totalDoors, anomaliesFound, totalAnomalies, lucidity } = props;
   const svgRef = useRef<SVGSVGElement>(null);
   const [exporting, setExporting] = useState(false);
+  const appIcon = useDataUrl('/brand/app-icon-192.png');
 
   const passNumber = useMemo(() => {
     const seed = `${visitorId ?? username}|${doorsExplored}|${anomaliesFound}`;
     return `CM46-${checksum(seed)}`;
   }, [visitorId, username, doorsExplored, anomaliesFound]);
 
-  const qr = useMemo(() => {
+  const qrText = useMemo(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://chrono-musee.local';
     const payload = new URLSearchParams({
       pass: passNumber,
@@ -71,7 +60,7 @@ export function CuratorPassCard(props: CuratorPassCardProps) {
       d: String(doorsExplored),
       a: String(anomaliesFound),
     });
-    return qrPath(`${origin}/?${payload.toString()}`);
+    return `${origin}/?${payload.toString()}`;
   }, [passNumber, username, doorsExplored, anomaliesFound]);
 
   const rank = rankFor(doorsExplored, totalDoors);
@@ -171,8 +160,7 @@ export function CuratorPassCard(props: CuratorPassCardProps) {
 
           {/* En-tete */}
           <g transform="translate(56 64)">
-            <path d="M0 40V16L20 0l20 16v24" fill="none" stroke="#d8b46a" strokeWidth="4" strokeLinejoin="round" />
-            <circle cx="20" cy="24" r="8" fill="none" stroke="#5ee7ff" strokeWidth="3" />
+            <image href={appIcon} x="-2" y="-4" width="48" height="48" />
             <text x="58" y="8" fontFamily="JetBrains Mono, monospace" fontSize="14" letterSpacing="4" fill="#d8b46a">
               BOSS TIME
             </text>
@@ -238,12 +226,7 @@ export function CuratorPassCard(props: CuratorPassCardProps) {
 
           {/* QR de validation */}
           <g transform={`translate(${W - 236} 170)`}>
-            <rect width="180" height="180" rx="16" fill="#f3ecdd" />
-            <g transform="translate(14 14)">
-              <g transform={`scale(${152 / qr.size})`}>
-                <path d={qr.d} fill="#0b0d14" shapeRendering="crispEdges" />
-              </g>
-            </g>
+            <BrandQrCode text={qrText} size={180} />
             <text x="90" y="208" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" letterSpacing="2" fill="#b9b2a3">
               SCANNER POUR VALIDER
             </text>
