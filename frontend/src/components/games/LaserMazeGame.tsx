@@ -1,503 +1,904 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { useMuseum } from '../../state/MuseumContext';
-import { fetchLeaderboard, submitScore } from '../../services/api';
+import { fetchLaserGhost, fetchLaserScores, submitLaserScore } from '../../services/api';
+import { mazeSounds } from '../../services/mazeSounds';
 import {
-  MAZE_RULES,
-  createMaze,
-  doorColorAt,
+  RULES,
+  createLaserMaze,
+  displayedColor,
   finalScore,
-  fireLaser,
+  isBoosted,
   isInverted,
-  moveDrone,
-  tick,
-  type Dir,
+  isRevealed,
+  sequenceProgress,
+  shoot,
+  update,
+  type LaserMazeState,
   type MazeEvent,
-  type MazeState,
-} from '../../engine/mazeEngine';
-import type { MazeScore } from '../../types/museum';
+  type Mode,
+  type PlayerId,
+  type Vec,
+} from '../../engine/laserMaze';
+import type { LaserGhost, LaserScore, PenguinConfig } from '../../types/museum';
+import { PenguinGuide } from '../visual-novel/PenguinGuide';
 import { EmptyState } from '../brandak/EmptyState';
 import { Icon } from '../common/Icon';
-import './games.css';
+import './laser-maze.css';
 
 /* =====================================================================
-   Defi LaserGame Evolution : Le Dedale des Archives Perdues.
-   Labyrinthe 2D sur <canvas>, portes a effets, murs destructibles au
-   laser, chronometre et classement persistant (PostgreSQL).
+   Defi LaserGame Evolution : Le Labyrinthe des Archives Oubliees.
+   Carte 20 x 15 vue de dessus sur <canvas>. Le jeu (regles, collisions,
+   score) vit dans engine/laserMaze.ts ; ce composant gere le clavier,
+   le rendu, les sons, le classement et le replay fantome.
+   Le style des murs et des sas se regle dans PALETTE et laser-maze.css.
    ===================================================================== */
 
-type Phase = 'ready' | 'playing' | 'won' | 'lost';
+const CELL = 32;
+const W = RULES.cols * CELL;
+const H = RULES.rows * CELL;
 
-const CELL = 28;
-const COLORS = {
-  bg: '#06070c',
-  floor: '#0d1020',
-  wall: '#1a1f33',
-  wallEdge: '#5ee7ff',
-  cracked: '#2a2235',
-  crack: '#d8b46a',
-  blue: '#3da5ff',
-  red: '#ff4d6d',
-  violet: '#a77bff',
-  mystery: '#8c8576',
-  exit: '#6ee7a8',
-  drone: '#5ee7ff',
-  laser: '#ff2e88',
+/** Couleurs du plateau : a modifier ici pour changer le design des murs et des sas. */
+const PALETTE = {
+  night: '#0a1430',
+  floor: '#0f1d42',
+  grid: 'rgba(100, 210, 255, 0.07)',
+  marbleLight: '#dfe7f3',
+  marbleDark: '#93a6c6',
+  marbleEdge: '#64d2ff',
+  border: '#17295a',
+  borderEdge: '#d7b46a',
+  armored: '#6f7f9f',
+  rivet: '#e2bd72',
+  cracked: '#1d2b55',
+  crack: '#64d2ff',
+  cyan: '#38e1ff',
+  red: '#ff375f',
+  violet: '#bf5af2',
+  gold: '#ffd25a',
+  scrambled: '#8b93a7',
+  terminal: '#38e1ff',
+  fragment: '#ffd25a',
+  bot: '#ff5f6d',
+  bolt: '#ff375f',
 };
 
-const KEY_DIR: Record<string, Dir> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  KeyW: 'up',
-  KeyZ: 'up',
-  KeyS: 'down',
-  KeyA: 'left',
-  KeyQ: 'left',
-  KeyD: 'right',
-};
+const SAS_LABEL = { cyan: 'Flux stable', red: 'Inversion cognitive', violet: 'Saut quantique', gold: 'Séquence secrète' } as const;
+const SAS_TOAST = {
+  cyan: '+150 points et accélération',
+  red: 'Commandes inversées pendant 5 s !',
+  violet: 'Saut quantique !',
+  gold: '+50 points, la séquence progresse',
+} as const;
 
-interface Flash {
-  x: number;
-  y: number;
-  color: string;
-  until: number;
+type Phase = 'ready' | 'playing' | 'over';
+
+/* ---------- Sprites des pingouins (SVG du guide -> image) ---------- */
+function penguinImage(config: PenguinConfig, prefix: string): HTMLImageElement {
+  const markup = renderToStaticMarkup(<PenguinGuide config={config} expression="happy" size={80} idPrefix={prefix} title="Pingouin" />).replace(
+    '<svg ',
+    '<svg xmlns="http://www.w3.org/2000/svg" ',
+  );
+  const img = new Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+  return img;
 }
 
+/* ---------- Clavier ---------- */
+const KEYMAP: Record<Mode, Record<string, { player: PlayerId; dir?: Vec; shoot?: boolean }>> = {
+  solo: {
+    arrowup: { player: 1, dir: { x: 0, y: -1 } },
+    arrowdown: { player: 1, dir: { x: 0, y: 1 } },
+    arrowleft: { player: 1, dir: { x: -1, y: 0 } },
+    arrowright: { player: 1, dir: { x: 1, y: 0 } },
+    z: { player: 1, dir: { x: 0, y: -1 } },
+    w: { player: 1, dir: { x: 0, y: -1 } },
+    s: { player: 1, dir: { x: 0, y: 1 } },
+    q: { player: 1, dir: { x: -1, y: 0 } },
+    a: { player: 1, dir: { x: -1, y: 0 } },
+    d: { player: 1, dir: { x: 1, y: 0 } },
+    ' ': { player: 1, shoot: true },
+  },
+  duo: {
+    arrowup: { player: 1, dir: { x: 0, y: -1 } },
+    arrowdown: { player: 1, dir: { x: 0, y: 1 } },
+    arrowleft: { player: 1, dir: { x: -1, y: 0 } },
+    arrowright: { player: 1, dir: { x: 1, y: 0 } },
+    enter: { player: 1, shoot: true },
+    z: { player: 2, dir: { x: 0, y: -1 } },
+    w: { player: 2, dir: { x: 0, y: -1 } },
+    s: { player: 2, dir: { x: 0, y: 1 } },
+    q: { player: 2, dir: { x: -1, y: 0 } },
+    a: { player: 2, dir: { x: -1, y: 0 } },
+    d: { player: 2, dir: { x: 1, y: 0 } },
+    ' ': { player: 2, shoot: true },
+  },
+};
+
+const P2_PENGUIN: PenguinConfig = { plumage: '#5b2a86', belly: '#f3ecdd', headwear: 'cap2006', accessory: 'holobadge' };
+
 export function LaserMazeGame() {
-  const { visitor, notify } = useMuseum();
+  const { visitor, hush } = useMuseum();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stateRef = useRef<MazeState>(createMaze());
-  const heldRef = useRef<Dir | null>(null);
-  const moveCooldown = useRef(0);
-  const beamRef = useRef<{ from: [number, number]; to: [number, number]; until: number } | null>(null);
-  const flashesRef = useRef<Flash[]>([]);
+  const stateRef = useRef<LaserMazeState | null>(null);
+  const staticLayer = useRef<{ canvas: HTMLCanvasElement; version: number } | null>(null);
+  const held = useRef<Record<PlayerId, string[]>>({ 1: [], 2: [] });
+  const padDir = useRef<Vec | null>(null);
+  const ghostRef = useRef<LaserGhost | null>(null);
 
   const [phase, setPhase] = useState<Phase>('ready');
-  const [hud, setHud] = useState({ time: 0, points: 0, doors: 0, inverted: false, combo: false });
-  const [log, setLog] = useState<string[]>([]);
-  const [pseudo, setPseudo] = useState(visitor.username);
-  const [saving, setSaving] = useState(false);
+  const [mode, setMode] = useState<Mode>('solo');
+  const [showGhost, setShowGhost] = useState(true);
+  const [ghost, setGhost] = useState<LaserGhost | null>(null);
+  const [hud, setHud] = useState({ timeLeft: RULES.timeLimit, p1: 0, p2: 0, inv1: false, inv2: false, boost1: false, boost2: false, reveal: false, seq: 0 });
+  const [toast, setToast] = useState<{ key: number; text: string; tone: string } | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [board, setBoard] = useState<{ scores: LaserScore[]; source: 'server' | 'local' } | null>(null);
+  const [name, setName] = useState(visitor.username);
   const [saved, setSaved] = useState<{ rank: number; source: string } | null>(null);
-  const [board, setBoard] = useState<{ scores: MazeScore[]; source: 'server' | 'local' } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<{ winner: PlayerId | null; scores: { points: number; timeLeft: number; score: number }[]; timeout: boolean } | null>(null);
 
-  const pushLog = (line: string) => setLog((l) => [line, ...l].slice(0, 5));
+  const sprites = useMemo(
+    () => ({
+      1: penguinImage(visitor.penguin, 'lm-p1-'),
+      2: penguinImage(P2_PENGUIN, 'lm-p2-'),
+    }),
+    [visitor.penguin],
+  );
 
-  const loadBoard = useCallback(() => {
-    fetchLeaderboard().then(setBoard);
+  const refreshBoard = useCallback(() => {
+    void fetchLaserScores().then(setBoard);
+    void fetchLaserGhost().then((g) => {
+      setGhost(g);
+    });
   }, []);
-  useEffect(loadBoard, [loadBoard]);
+  useEffect(refreshBoard, [refreshBoard]);
 
-  const handleEvents = useCallback((events: MazeEvent[]) => {
-    const now = performance.now();
-    for (const ev of events) {
-      switch (ev.type) {
-        case 'door':
-          if (ev.effect === 'bonus') pushLog(`Porte bleue : +${MAZE_RULES.bluePoints} pts et -${MAZE_RULES.blueTimeBonus} s`);
-          if (ev.effect === 'invert') pushLog(`Porte rouge : commandes inversées ${MAZE_RULES.invertSeconds} s`);
-          if (ev.effect === 'teleport') pushLog('Porte violette : téléportation vers un autre secteur');
-          if (ev.door.color === 'mystery') pushLog("La porte grise n'était pas ce qu'elle paraissait...");
-          break;
-        case 'combo':
-          pushLog(`Séquence de 3 portes bleues : +${MAZE_RULES.comboPoints} pts, les portes rouges virent au bleu`);
-          break;
-        case 'wall-destroyed':
-          flashesRef.current.push({ x: ev.x, y: ev.y, color: COLORS.crack, until: now + 400 });
-          pushLog(`Mur fissuré pulvérisé : +${MAZE_RULES.wallPoints} pts`);
-          break;
-        case 'wall-armored':
-          flashesRef.current.push({ x: ev.x, y: ev.y, color: COLORS.red, until: now + 400 });
-          pushLog(`Mur blindé : pénalité de ${MAZE_RULES.armoredPenalty} s`);
-          break;
-        case 'exit':
-          setPhase('won');
-          break;
-        case 'timeout':
-          setPhase('lost');
-          break;
-      }
-    }
+  const notify = useCallback((text: string, tone: string) => {
+    setToast({ key: Date.now() + Math.random(), text, tone });
   }, []);
 
-  const start = () => {
-    stateRef.current = createMaze();
-    beamRef.current = null;
-    flashesRef.current = [];
-    setLog([]);
-    setSaved(null);
-    setPhase('playing');
-    canvasRef.current?.focus();
-  };
-
-  const shoot = useCallback(() => {
-    const s = stateRef.current;
-    const { hit, events } = fireLaser(s);
-    if (hit) beamRef.current = { from: [s.drone.x, s.drone.y], to: [hit.x, hit.y], until: performance.now() + 160 };
-    handleEvents(events);
-  }, [handleEvents]);
-
-  /* Clavier */
-  useEffect(() => {
-    if (phase !== 'playing') return;
-    const down = (e: KeyboardEvent) => {
-      if (KEY_DIR[e.code]) {
-        e.preventDefault();
-        heldRef.current = KEY_DIR[e.code];
-      } else if (e.code === 'Space') {
-        e.preventDefault();
-        if (!e.repeat) shoot();
-      }
-    };
-    const up = (e: KeyboardEvent) => {
-      if (KEY_DIR[e.code] && heldRef.current === KEY_DIR[e.code]) heldRef.current = null;
-    };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-    };
-  }, [phase, shoot]);
-
-  /* Boucle de jeu et rendu */
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    const s0 = stateRef.current;
-    canvas.width = s0.cols * CELL * devicePixelRatio;
-    canvas.height = s0.rows * CELL * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-
-    let raf = 0;
-    let last = performance.now();
-    let hudTimer = 0;
-
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+  /* ---------- Reactions aux evenements du moteur ---------- */
+  const handleEvents = useCallback(
+    (events: MazeEvent[]) => {
       const s = stateRef.current;
-
-      if (phase === 'playing') {
-        handleEvents(tick(s, dt));
-        moveCooldown.current -= dt;
-        if (heldRef.current && moveCooldown.current <= 0) {
-          handleEvents(moveDrone(s, heldRef.current));
-          moveCooldown.current = 1 / MAZE_RULES.droneSpeed;
+      for (const e of events) {
+        const who = s?.mode === 'duo' ? `J${e.type !== 'cycle' && e.type !== 'timeout' && e.type !== 'bot-fire' ? e.player : ''} : ` : '';
+        switch (e.type) {
+          case 'shoot':
+            mazeSounds.laser();
+            break;
+          case 'wall-hit':
+            mazeSounds.wallHit();
+            break;
+          case 'wall-break':
+            mazeSounds.wallBreak();
+            notify(`${who}Grille instable détruite, raccourci ouvert !`, 'cyan');
+            break;
+          case 'armored':
+            mazeSounds.armored();
+            notify(`${who}Marbre renforcé : surcharge, -3 s`, 'red');
+            setFlash('armored');
+            break;
+          case 'bot-stun':
+            mazeSounds.botStun();
+            notify(`${who}Drone neutralisé 2 s`, 'cyan');
+            break;
+          case 'sas':
+            if (e.color === 'cyan') mazeSounds.cyan();
+            if (e.color === 'gold') mazeSounds.gold();
+            if (e.color === 'red') {
+              mazeSounds.alarm();
+              setFlash('invert');
+            }
+            notify(`${who}${e.wasScrambled ? 'Sas brouillé ! ' : ''}${SAS_LABEL[e.color]} : ${SAS_TOAST[e.color]}`, e.color);
+            break;
+          case 'teleport':
+            mazeSounds.teleport();
+            setFlash('teleport');
+            break;
+          case 'reveal':
+            mazeSounds.reveal();
+            notify(`${who}Séquence secrète ! Tous les sas sont visibles et positifs 10 s, +500`, 'gold');
+            setFlash('reveal');
+            break;
+          case 'fragment':
+            mazeSounds.fragment();
+            notify(`${who}Fragment de mémoire, +100`, 'gold');
+            break;
+          case 'hit':
+            mazeSounds.hit();
+            notify(`${who}Touché par un drone, -50`, 'red');
+            setFlash('hit');
+            break;
+          case 'bot-fire':
+            mazeSounds.botFire();
+            break;
+          case 'win':
+            mazeSounds.victory();
+            break;
+          case 'timeout':
+            mazeSounds.timeout();
+            break;
         }
-        hudTimer += dt;
-        if (hudTimer > 0.1) {
-          hudTimer = 0;
-          setHud({
-            time: s.elapsed,
-            points: s.points,
-            doors: s.doorsCrossed,
-            inverted: isInverted(s),
-            combo: s.elapsed < s.comboUntil,
+      }
+    },
+    [notify],
+  );
+
+  /* ---------- Rendu canvas ---------- */
+  const drawStatic = useCallback((s: LaserMazeState): HTMLCanvasElement => {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d')!;
+    g.fillStyle = PALETTE.night;
+    g.fillRect(0, 0, W, H);
+    for (let y = 0; y < s.rows; y++) {
+      for (let x = 0; x < s.cols; x++) {
+        const t = s.tiles[y][x];
+        const px = x * CELL;
+        const py = y * CELL;
+        if (t === 'floor') {
+          g.fillStyle = PALETTE.floor;
+          g.fillRect(px, py, CELL, CELL);
+          g.strokeStyle = PALETTE.grid;
+          g.strokeRect(px + 0.5, py + 0.5, CELL - 1, CELL - 1);
+          continue;
+        }
+        if (t === 'border') {
+          g.fillStyle = PALETTE.border;
+          g.fillRect(px, py, CELL, CELL);
+          g.fillStyle = 'rgba(215, 180, 106, 0.25)';
+          g.fillRect(px, py + CELL - 2, CELL, 2);
+          continue;
+        }
+        if (t === 'cracked') {
+          // grille instable : fond sombre, barreaux cyan, fissures
+          g.fillStyle = PALETTE.cracked;
+          g.fillRect(px + 1, py + 1, CELL - 2, CELL - 2);
+          g.strokeStyle = PALETTE.crack;
+          g.globalAlpha = 0.65;
+          g.lineWidth = 1.5;
+          for (let i = 6; i < CELL; i += 7) {
+            g.beginPath();
+            g.moveTo(px + i, py + 3);
+            g.lineTo(px + i, py + CELL - 3);
+            g.stroke();
+          }
+          g.globalAlpha = 1;
+          g.strokeStyle = '#ffffff';
+          g.lineWidth = s.crackHp[y][x] < RULES.crackedHp ? 2 : 1;
+          g.beginPath();
+          g.moveTo(px + 6, py + 4);
+          g.lineTo(px + 14, py + 14);
+          g.lineTo(px + 10, py + 20);
+          g.lineTo(px + 20, py + 28);
+          if (s.crackHp[y][x] < RULES.crackedHp) {
+            g.moveTo(px + 26, py + 5);
+            g.lineTo(px + 18, py + 15);
+            g.lineTo(px + 24, py + 22);
+          }
+          g.stroke();
+          g.lineWidth = 1;
+          continue;
+        }
+        // marbre holographique
+        const grad = g.createLinearGradient(px, py, px + CELL, py + CELL);
+        if (t === 'armored') {
+          grad.addColorStop(0, '#9fb0cf');
+          grad.addColorStop(1, PALETTE.armored);
+        } else {
+          grad.addColorStop(0, PALETTE.marbleLight);
+          grad.addColorStop(1, PALETTE.marbleDark);
+        }
+        g.fillStyle = grad;
+        g.fillRect(px + 1, py + 1, CELL - 2, CELL - 2);
+        g.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        g.beginPath();
+        g.moveTo(px + 4, py + 22);
+        g.quadraticCurveTo(px + 14, py + 12, px + 28, py + 16);
+        g.stroke();
+        g.fillStyle = PALETTE.marbleEdge;
+        g.globalAlpha = 0.55;
+        g.fillRect(px + 1, py + 1, CELL - 2, 2);
+        g.globalAlpha = 1;
+        if (t === 'armored') {
+          g.strokeStyle = PALETTE.rivet;
+          g.lineWidth = 2;
+          g.strokeRect(px + 2, py + 2, CELL - 4, CELL - 4);
+          g.lineWidth = 1;
+          g.fillStyle = PALETTE.rivet;
+          [
+            [6, 6],
+            [CELL - 6, 6],
+            [6, CELL - 6],
+            [CELL - 6, CELL - 6],
+          ].forEach(([rx, ry]) => {
+            g.beginPath();
+            g.arc(px + rx, py + ry, 2, 0, Math.PI * 2);
+            g.fill();
           });
         }
       }
-      draw(ctx, s, now);
-      raf = requestAnimationFrame(frame);
+    }
+    return c;
+  }, []);
+
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current;
+    const s = stateRef.current;
+    if (!canvas || !s) return;
+    const g = canvas.getContext('2d')!;
+    const t = s.time;
+
+    if (!staticLayer.current || staticLayer.current.version !== s.tilesVersion) {
+      staticLayer.current = { canvas: drawStatic(s), version: s.tilesVersion };
+    }
+    g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    g.drawImage(staticLayer.current.canvas, 0, 0);
+
+    // patrouilles des drones
+    g.setLineDash([3, 5]);
+    g.strokeStyle = 'rgba(255, 95, 109, 0.25)';
+    for (const b of s.bots) {
+      g.beginPath();
+      if (b.axis === 'x') {
+        g.moveTo(b.min * CELL, b.y * CELL);
+        g.lineTo(b.max * CELL, b.y * CELL);
+      } else {
+        g.moveTo(b.x * CELL, b.min * CELL);
+        g.lineTo(b.x * CELL, b.max * CELL);
+      }
+      g.stroke();
+    }
+    g.setLineDash([]);
+
+    // terminal central
+    const pulse = 0.5 + Math.sin(t * 3) * 0.5;
+    g.save();
+    g.shadowColor = PALETTE.terminal;
+    g.shadowBlur = 16 + pulse * 10;
+    g.strokeStyle = PALETTE.terminal;
+    g.lineWidth = 2;
+    [10, 16 + pulse * 6].forEach((r) => {
+      g.beginPath();
+      g.arc(s.terminal.x * CELL, s.terminal.y * CELL, r, 0, Math.PI * 2);
+      g.stroke();
+    });
+    g.fillStyle = PALETTE.terminal;
+    g.fillRect(s.terminal.x * CELL - 6, s.terminal.y * CELL - 6, 12, 12);
+    g.restore();
+
+    // sas temporels
+    for (const sas of s.sas) {
+      const shown = displayedColor(s, sas);
+      const color = shown === 'scrambled' ? PALETTE.scrambled : PALETTE[shown];
+      const cx = sas.x * CELL + CELL / 2;
+      const cy = sas.y * CELL + CELL / 2;
+      g.save();
+      g.shadowColor = color;
+      g.shadowBlur = shown === 'scrambled' ? 4 : 14;
+      g.fillStyle = color;
+      g.globalAlpha = 0.18;
+      g.fillRect(sas.x * CELL + 2, sas.y * CELL + 2, CELL - 4, CELL - 4);
+      g.globalAlpha = 1;
+      if (sas.horizontal) {
+        g.fillRect(cx - 3, sas.y * CELL + 2, 6, CELL - 4);
+      } else {
+        g.fillRect(sas.x * CELL + 2, cy - 3, CELL - 4, 6);
+      }
+      g.restore();
+      if (shown === 'scrambled') {
+        g.fillStyle = '#ffffff';
+        g.font = '700 14px Inter, Arial, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('?', cx, cy + 1);
+      }
+    }
+
+    // fragments de memoire
+    for (const f of s.fragments) {
+      if (f.taken) continue;
+      g.save();
+      g.translate(f.x * CELL, f.y * CELL);
+      g.rotate(t * 1.5);
+      g.shadowColor = PALETTE.fragment;
+      g.shadowBlur = 10;
+      g.fillStyle = PALETTE.fragment;
+      g.beginPath();
+      g.moveTo(0, -7);
+      g.lineTo(6, 0);
+      g.lineTo(0, 7);
+      g.lineTo(-6, 0);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+
+    // fantome holographique du recordman
+    const ghostData = ghostRef.current;
+    if (ghostData && s.mode === 'solo') {
+      const idx = Math.min(ghostData.ghostPath.length - 1, Math.floor(t / RULES.ghostSampleSeconds));
+      const [gx, gy] = ghostData.ghostPath[idx];
+      g.save();
+      g.globalAlpha = 0.38 + Math.sin(t * 6) * 0.06;
+      g.shadowColor = PALETTE.cyan;
+      g.shadowBlur = 12;
+      g.drawImage(sprites[1], gx * CELL - 15, gy * CELL - 18, 30, 36);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = PALETTE.cyan;
+      g.globalAlpha = 0.35;
+      g.fillRect(gx * CELL - 15, gy * CELL - 18, 30, 36);
+      g.restore();
+    }
+
+    // drones et tirs lents
+    for (const b of s.bots) {
+      const stunned = t < b.stunnedUntil;
+      g.save();
+      g.translate(b.x * CELL, b.y * CELL);
+      g.globalAlpha = stunned ? 0.45 + Math.sin(t * 30) * 0.2 : 1;
+      g.fillStyle = '#1b2244';
+      g.strokeStyle = PALETTE.bot;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(0, 0, 10, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = stunned ? PALETTE.scrambled : PALETTE.bot;
+      g.shadowColor = PALETTE.bot;
+      g.shadowBlur = stunned ? 0 : 10;
+      g.beginPath();
+      g.arc(0, 0, 4, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    for (const bolt of s.bolts) {
+      g.save();
+      g.shadowColor = PALETTE.bolt;
+      g.shadowBlur = 10;
+      g.fillStyle = PALETTE.bolt;
+      g.beginPath();
+      g.arc(bolt.x * CELL, bolt.y * CELL, 4, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    // rayons laser des joueurs
+    for (const beam of s.beams) {
+      g.save();
+      const color = beam.kind === 'armored' ? PALETTE.red : PALETTE.cyan;
+      g.strokeStyle = color;
+      g.shadowColor = color;
+      g.shadowBlur = 12;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(beam.x1 * CELL, beam.y1 * CELL);
+      g.lineTo(beam.x2 * CELL, beam.y2 * CELL);
+      g.stroke();
+      if (beam.kind === 'armored') {
+        // le marbre renvoie le rayon
+        g.globalAlpha = 0.7;
+        g.beginPath();
+        g.moveTo(beam.x2 * CELL, beam.y2 * CELL);
+        g.lineTo((beam.x2 + (beam.x1 - beam.x2) * 0.5) * CELL + 6, (beam.y2 + (beam.y1 - beam.y2) * 0.5) * CELL + 6);
+        g.stroke();
+      }
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(beam.x2 * CELL, beam.y2 * CELL, beam.kind === 'break' ? 7 : 4, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    // pingouins
+    for (const p of s.players) {
+      const x = p.x * CELL;
+      const y = p.y * CELL;
+      g.save();
+      if (isBoosted(p, s)) {
+        g.shadowColor = PALETTE.cyan;
+        g.shadowBlur = 18;
+      }
+      if (isInverted(p, s)) {
+        g.strokeStyle = PALETTE.red;
+        g.lineWidth = 2;
+        g.globalAlpha = 0.6 + Math.sin(t * 14) * 0.4;
+        g.beginPath();
+        g.arc(x, y, 15, 0, Math.PI * 2);
+        g.stroke();
+        g.globalAlpha = 1;
+      }
+      if (t < p.hitUntil) g.globalAlpha = 0.5 + Math.sin(t * 40) * 0.3;
+      const flip = p.facing === 'left' ? -1 : 1;
+      g.translate(x, y);
+      g.scale(flip, 1);
+      g.drawImage(sprites[p.id], -15, -19, 30, 36);
+      g.restore();
+      // scanneur : petit repere dans la direction du regard
+      const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.facing];
+      g.fillStyle = PALETTE.cyan;
+      g.beginPath();
+      g.arc(x + d[0] * 15, y + d[1] * 15, 2.5, 0, Math.PI * 2);
+      g.fill();
+      if (s.mode === 'duo') {
+        g.fillStyle = '#ffffff';
+        g.font = '700 10px Inter, Arial, sans-serif';
+        g.textAlign = 'center';
+        g.fillText(`J${p.id}`, x, y - 20);
+      }
+    }
+
+    if (isRevealed(s)) {
+      g.strokeStyle = PALETTE.gold;
+      g.lineWidth = 4;
+      g.globalAlpha = 0.5 + Math.sin(t * 8) * 0.3;
+      g.strokeRect(2, 2, W - 4, H - 4);
+      g.globalAlpha = 1;
+    }
+  }, [drawStatic, sprites]);
+
+  /* ---------- Boucle de jeu ---------- */
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    let raf = 0;
+    let last = performance.now();
+    let hudTimer = 0;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const s = stateRef.current;
+      if (!s) return;
+      const inputs: Partial<Record<PlayerId, Vec>> = {};
+      for (const id of [1, 2] as PlayerId[]) {
+        const keys = held.current[id];
+        const key = keys[keys.length - 1];
+        const entry = key ? KEYMAP[s.mode][key] : undefined;
+        inputs[id] = entry?.dir ?? { x: 0, y: 0 };
+      }
+      if (padDir.current) inputs[1] = padDir.current;
+      handleEvents(update(s, inputs, dt));
+      draw();
+
+      hudTimer += dt;
+      if (hudTimer > 0.1 || s.phase !== 'playing') {
+        hudTimer = 0;
+        const [p1, p2] = s.players;
+        setHud({
+          timeLeft: s.timeLeft,
+          p1: p1.points,
+          p2: p2?.points ?? 0,
+          inv1: isInverted(p1, s),
+          inv2: !!p2 && isInverted(p2, s),
+          boost1: isBoosted(p1, s),
+          boost2: !!p2 && isBoosted(p2, s),
+          reveal: isRevealed(s),
+          seq: Math.max(...s.players.map(sequenceProgress)),
+        });
+      }
+      if (s.phase !== 'playing') {
+        setResult({ winner: s.winner, scores: s.players.map((p) => finalScore(s, p)), timeout: s.phase === 'timeout' });
+        setPhase('over');
+        return;
+      }
+      raf = requestAnimationFrame(loop);
     };
-
-    const draw = (c: CanvasRenderingContext2D, s: MazeState, now: number) => {
-      c.fillStyle = COLORS.bg;
-      c.fillRect(0, 0, s.cols * CELL, s.rows * CELL);
-
-      for (let y = 0; y < s.rows; y++) {
-        for (let x = 0; x < s.cols; x++) {
-          const tile = s.tiles[y][x];
-          const px = x * CELL;
-          const py = y * CELL;
-          if (tile === 'floor') {
-            c.fillStyle = COLORS.floor;
-            c.fillRect(px, py, CELL, CELL);
-            c.fillStyle = 'rgba(94,231,255,0.05)';
-            c.fillRect(px + CELL / 2 - 1, py + CELL / 2 - 1, 2, 2);
-          } else if (tile === 'wall') {
-            c.fillStyle = COLORS.wall;
-            c.fillRect(px, py, CELL, CELL);
-            c.strokeStyle = 'rgba(94,231,255,0.25)';
-            c.lineWidth = 1;
-            c.strokeRect(px + 0.5, py + 0.5, CELL - 1, CELL - 1);
-          } else {
-            c.fillStyle = COLORS.cracked;
-            c.fillRect(px, py, CELL, CELL);
-            c.strokeStyle = COLORS.crack;
-            c.lineWidth = 1.5;
-            c.beginPath();
-            c.moveTo(px + 6, py + 4);
-            c.lineTo(px + 13, py + 12);
-            c.lineTo(px + 9, py + 18);
-            c.lineTo(px + 18, py + 24);
-            c.moveTo(px + 13, py + 12);
-            c.lineTo(px + 22, py + 9);
-            c.stroke();
-          }
-        }
-      }
-
-      // Sortie
-      const pulse = 0.6 + 0.4 * Math.sin(now / 250);
-      c.save();
-      c.shadowColor = COLORS.exit;
-      c.shadowBlur = 16 * pulse;
-      c.strokeStyle = COLORS.exit;
-      c.lineWidth = 3;
-      c.beginPath();
-      c.arc(s.exit.x * CELL + CELL / 2, s.exit.y * CELL + CELL / 2, CELL / 3, 0, Math.PI * 2);
-      c.stroke();
-      c.restore();
-
-      // Portes
-      for (const d of s.doors) {
-        if (d.used) continue;
-        const color = doorColorAt(d, s);
-        const hex = COLORS[color];
-        const px = d.x * CELL;
-        const py = d.y * CELL;
-        c.save();
-        c.shadowColor = hex;
-        c.shadowBlur = 12;
-        c.fillStyle = hex;
-        c.globalAlpha = 0.85;
-        c.beginPath();
-        c.roundRect(px + 6, py + 3, CELL - 12, CELL - 6, [8, 8, 2, 2]);
-        c.fill();
-        c.restore();
-        c.fillStyle = '#06070c';
-        c.font = '700 12px JetBrains Mono, monospace';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        if (color === 'mystery') c.fillText('?', px + CELL / 2, py + CELL / 2 + 1);
-        if (d.cycling) {
-          c.strokeStyle = '#f3ecdd';
-          c.lineWidth = 1.5;
-          c.beginPath();
-          const remain = 1 - (s.elapsed % MAZE_RULES.cycleSeconds) / MAZE_RULES.cycleSeconds;
-          c.arc(px + CELL / 2, py + CELL / 2, CELL / 2 - 1, -Math.PI / 2, -Math.PI / 2 + remain * Math.PI * 2);
-          c.stroke();
-        }
-      }
-
-      // Impacts
-      flashesRef.current = flashesRef.current.filter((f) => f.until > now);
-      for (const f of flashesRef.current) {
-        c.fillStyle = f.color;
-        c.globalAlpha = (f.until - now) / 400;
-        c.fillRect(f.x * CELL, f.y * CELL, CELL, CELL);
-        c.globalAlpha = 1;
-      }
-
-      // Laser
-      const beam = beamRef.current;
-      if (beam && beam.until > now) {
-        c.save();
-        c.strokeStyle = COLORS.laser;
-        c.shadowColor = COLORS.laser;
-        c.shadowBlur = 14;
-        c.lineWidth = 3;
-        c.beginPath();
-        c.moveTo(beam.from[0] * CELL + CELL / 2, beam.from[1] * CELL + CELL / 2);
-        c.lineTo(beam.to[0] * CELL + CELL / 2, beam.to[1] * CELL + CELL / 2);
-        c.stroke();
-        c.restore();
-      }
-
-      // Drone
-      const dx = s.drone.px * CELL + CELL / 2;
-      const dy = s.drone.py * CELL + CELL / 2;
-      c.save();
-      c.shadowColor = isInverted(s) ? COLORS.red : COLORS.drone;
-      c.shadowBlur = 18;
-      c.fillStyle = isInverted(s) ? COLORS.red : COLORS.drone;
-      c.beginPath();
-      c.arc(dx, dy, CELL / 3, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-      const angle = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[s.drone.facing];
-      c.fillStyle = '#06070c';
-      c.beginPath();
-      c.moveTo(dx + Math.cos(angle) * 8, dy + Math.sin(angle) * 8);
-      c.lineTo(dx + Math.cos(angle + 2.4) * 6, dy + Math.sin(angle + 2.4) * 6);
-      c.lineTo(dx + Math.cos(angle - 2.4) * 6, dy + Math.sin(angle - 2.4) * 6);
-      c.fill();
-    };
-
-    raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
+  }, [phase, draw, handleEvents]);
+
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const down = (e: KeyboardEvent) => {
+      const s = stateRef.current;
+      if (!s || (e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(e.target.tagName))) return;
+      const k = e.key.toLowerCase();
+      const entry = KEYMAP[s.mode][k];
+      if (!entry) return;
+      e.preventDefault();
+      if (entry.shoot) {
+        if (!e.repeat) handleEvents(shoot(s, entry.player));
+        return;
+      }
+      const list = held.current[entry.player];
+      if (!list.includes(k)) list.push(k);
+    };
+    const up = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      for (const id of [1, 2] as PlayerId[]) held.current[id] = held.current[id].filter((x) => x !== k);
+    };
+    const blur = () => {
+      held.current = { 1: [], 2: [] };
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+    };
   }, [phase, handleEvents]);
 
-  const score = phase === 'won' ? finalScore(stateRef.current) : 0;
+  // premier rendu de la carte derriere l'ecran d'accueil
+  useEffect(() => {
+    if (!stateRef.current) stateRef.current = createLaserMaze('solo');
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+    draw();
+  }, [draw]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(id);
+  }, [toast]);
+  useEffect(() => {
+    if (!flash) return;
+    const id = window.setTimeout(() => setFlash(null), 450);
+    return () => clearTimeout(id);
+  }, [flash]);
+
+  const start = (m: Mode) => {
+    mazeSounds.unlock();
+    stateRef.current = createLaserMaze(m);
+    staticLayer.current = null;
+    ghostRef.current = m === 'solo' && showGhost ? ghost : null;
+    held.current = { 1: [], 2: [] };
+    setMode(m);
+    setResult(null);
+    setSaved(null);
+    setPhase('playing');
+    hush();
+    canvasRef.current?.focus({ preventScroll: true });
+    canvasRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // acces de test en developpement uniquement
+    if (import.meta.env.DEV) (window as unknown as { __laserMaze?: unknown }).__laserMaze = stateRef;
+  };
+
+  const winnerIndex = result?.winner ? result.winner - 1 : 0;
+  const best = result?.scores[winnerIndex];
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const name = pseudo.trim().slice(0, 24);
-    if (!name || saving) return;
+    const s = stateRef.current;
+    if (!s || !best || saving || saved) return;
+    const username = name.trim().slice(0, 24) || 'Anonyme';
     setSaving(true);
-    const res = await submitScore(name, score, Math.round(stateRef.current.elapsed * 10) / 10);
-    setSaved(res);
-    setSaving(false);
-    notify(`Score enregistré : rang ${res.rank}`, 'success');
-    loadBoard();
+    try {
+      const res = await submitLaserScore({
+        username,
+        points: best.points,
+        timeLeft: best.timeLeft,
+        score: best.score,
+        mode,
+        ghostPath: mode === 'solo' && !result?.timeout ? s.ghostPath : undefined,
+      });
+      setSaved(res);
+      refreshBoard();
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const hold = (dir: Dir) => ({
-    onPointerDown: () => (heldRef.current = dir),
-    onPointerUp: () => (heldRef.current = null),
-    onPointerLeave: () => heldRef.current === dir && (heldRef.current = null),
-  });
+  const onCanvasClick = () => {
+    const s = stateRef.current;
+    if (phase === 'playing' && s) handleEvents(shoot(s, 1));
+  };
 
-  const remaining = Math.max(0, MAZE_RULES.timeLimit - hud.time);
+  const padPress = (dir: Vec) => () => {
+    padDir.current = dir;
+  };
+  const padRelease = () => {
+    padDir.current = null;
+  };
+
+  const timeLeft = Math.max(0, hud.timeLeft);
+  const timerLabel = `${Math.floor(timeLeft / 60)}:${String(Math.floor(timeLeft % 60)).padStart(2, '0')}`;
 
   return (
-    <div className="maze">
-      <div className="maze__main">
-        <div className="maze__hud">
-          <span className={`maze__stat ${remaining < 30 ? 'is-urgent' : ''}`}>
-            <Icon name="clock" size={14} /> <span className="mono">{remaining.toFixed(1)} s</span>
+    <section className="lmaze" aria-label="Labyrinthe des Archives Oubliées">
+      <div className="lmaze__stage">
+        <header className="lmaze__hud" aria-live="off">
+          <span className={`lmaze__chip ${timeLeft < 20 ? 'is-urgent' : ''}`}>
+            <Icon name="clock" size={14} /> <span className="mono">{timerLabel}</span>
           </span>
-          <span className="maze__stat">
-            <Icon name="trophy" size={14} /> <span className="mono">{hud.points} pts</span>
+          <span className="lmaze__chip">
+            {mode === 'duo' ? 'J1 ' : ''}
+            <strong className="mono">{hud.p1}</strong> pts
           </span>
-          <span className="maze__stat">
-            <Icon name="door" size={14} /> <span className="mono">{hud.doors} portes</span>
+          {mode === 'duo' && (
+            <span className="lmaze__chip">
+              J2 <strong className="mono">{hud.p2}</strong> pts
+            </span>
+          )}
+          {(hud.boost1 || hud.boost2) && <span className="lmaze__chip is-cyan">Flux stable</span>}
+          {(hud.inv1 || hud.inv2) && (
+            <span className="lmaze__chip is-red">
+              <Icon name="alert" size={14} /> Commandes inversées
+            </span>
+          )}
+          {hud.reveal && <span className="lmaze__chip is-gold">Révélation</span>}
+          <span className="lmaze__seq" title="Séquence secrète : Cyan, Rouge, Doré">
+            {RULES.secretSequence.map((c, i) => (
+              <i key={c} className={`is-${c} ${i < hud.seq ? 'is-done' : ''}`} />
+            ))}
           </span>
-          {hud.inverted && <span className="maze__stat is-danger">Commandes inversées</span>}
-          {hud.combo && <span className="maze__stat is-combo">Séquence bleue active</span>}
-        </div>
+        </header>
 
-        <div className="maze__canvas-wrap">
+        <div className={`lmaze__board ${flash ? `flash-${flash}` : ''}`}>
           <canvas
             ref={canvasRef}
-            className="maze__canvas"
+            className="lmaze__canvas"
+            width={W}
+            height={H}
             tabIndex={0}
-            aria-label="Labyrinthe laser. Flèches pour se déplacer, Espace pour tirer."
-            onClick={() => phase === 'playing' && shoot()}
+            onClick={onCanvasClick}
+            aria-label="Plateau du labyrinthe vu de dessus. Flèches ou ZQSD pour se déplacer, Espace ou clic pour tirer."
           />
-          {phase !== 'playing' && (
-            <div className="maze__overlay">
-              {phase === 'ready' && (
-                <>
-                  <h3>Récupérez les archives perdues</h3>
-                  <p>Atteignez la sortie verte en {MAZE_RULES.timeLimit} secondes en franchissant un maximum de portes.</p>
-                  <button className="btn btn--primary" onClick={start}>
-                    <Icon name="play" size={16} /> Lancer le drone
-                  </button>
-                </>
+          {toast && (
+            <div key={toast.key} className={`lmaze__toast is-${toast.tone}`} role="status">
+              {toast.text}
+            </div>
+          )}
+
+          {phase === 'ready' && (
+            <div className="lmaze__overlay">
+              <span className="eyebrow">Chambre forte, étage 2</span>
+              <h3>Le Labyrinthe des Archives Oubliées</h3>
+              <p>
+                Équipé de son scanneur laser, votre pingouin doit rejoindre le terminal central au plus vite : ramassez les fragments de mémoire,
+                franchissez les sas temporels et évitez les drones de sécurité.
+              </p>
+              <div className="lmaze__start">
+                <button className="btn btn--primary" onClick={() => start('solo')}>
+                  <Icon name="play" size={16} /> Jouer en solo
+                </button>
+                <button className="btn btn--ghost" onClick={() => start('duo')}>
+                  <Icon name="gamepad" size={16} /> Mode Duo
+                </button>
+              </div>
+              <label className="lmaze__toggle">
+                <input type="checkbox" checked={showGhost} onChange={(e) => setShowGhost(e.target.checked)} disabled={!ghost} />
+                {ghost ? `Affronter le fantôme de ${ghost.username} (${ghost.score} pts)` : 'Pas encore de fantôme : établissez le premier record !'}
+              </label>
+              <p className="lmaze__controls">
+                Solo : <kbd>flèches</kbd> ou <kbd>ZQSD</kbd>, tir <kbd>Espace</kbd> ou clic. Duo : J1 <kbd>flèches</kbd> + <kbd>Entrée</kbd>, J2{' '}
+                <kbd>ZQSD</kbd> + <kbd>Espace</kbd>.
+              </p>
+            </div>
+          )}
+
+          {phase === 'over' && result && best && (
+            <div className="lmaze__overlay">
+              <span className="eyebrow">{result.timeout ? 'Temps écoulé' : mode === 'duo' ? `Victoire du joueur ${result.winner}` : 'Terminal atteint'}</span>
+              <h3>{result.timeout ? 'Les archives se referment...' : 'Archives sauvées !'}</h3>
+              <p className="lmaze__formula mono">
+                {best.points} pts + {best.timeLeft.toFixed(1)} s × 10 = <strong>{best.score}</strong>
+              </p>
+              {mode === 'duo' && (
+                <p className="lmaze__duo">
+                  J1 : {result.scores[0].score} pts · J2 : {result.scores[1]?.score ?? 0} pts. Seul le premier arrivé garde le bonus de temps.
+                </p>
               )}
-              {phase === 'lost' && (
-                <>
-                  <h3>Archives perdues</h3>
-                  <p>Le chronomètre a eu raison du drone. Les archives se sont dispersées à nouveau.</p>
-                  <button className="btn btn--primary" onClick={start}>
-                    <Icon name="refresh" size={16} /> Réessayer
+              {!saved ? (
+                <form className="lmaze__form" onSubmit={save}>
+                  <label className="sr-only" htmlFor="lmaze-name">
+                    Pseudo
+                  </label>
+                  <input id="lmaze-name" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} placeholder="Votre pseudo" />
+                  <button className="btn btn--primary" type="submit" disabled={saving}>
+                    {saving ? 'Envoi...' : 'Enregistrer'}
                   </button>
-                </>
+                </form>
+              ) : (
+                <p className="lmaze__rank">
+                  Classé <strong>#{saved.rank}</strong> {saved.source === 'local' ? '(classement local, serveur injoignable)' : 'au classement des Conservateurs'}
+                </p>
               )}
-              {phase === 'won' && (
-                <>
-                  <h3>Sortie atteinte</h3>
-                  <p className="maze__final mono">
-                    {score} pts / {stateRef.current.elapsed.toFixed(1)} s / {stateRef.current.doorsCrossed} portes /{' '}
-                    {stateRef.current.wallsDestroyed} murs détruits
-                  </p>
-                  {saved ? (
-                    <p>
-                      Score enregistré au rang <strong>{saved.rank}</strong>
-                      {saved.source === 'local' ? ' (classement local, serveur injoignable)' : ''}.
-                    </p>
-                  ) : (
-                    <form className="maze__form" onSubmit={save}>
-                      <label htmlFor="maze-pseudo" className="sr-only">
-                        Pseudonyme
-                      </label>
-                      <input
-                        id="maze-pseudo"
-                        value={pseudo}
-                        onChange={(e) => setPseudo(e.target.value)}
-                        maxLength={24}
-                        placeholder="Pseudonyme"
-                        className="maze__input"
-                      />
-                      <button className="btn btn--primary" disabled={!pseudo.trim() || saving}>
-                        {saving ? 'Envoi...' : 'Enregistrer'}
-                      </button>
-                    </form>
-                  )}
-                  <button className="btn btn--ghost btn--sm" onClick={start}>
-                    <Icon name="refresh" size={14} /> Rejouer
-                  </button>
-                </>
-              )}
+              <div className="lmaze__start">
+                <button className="btn btn--ghost" onClick={() => start(mode)}>
+                  <Icon name="refresh" size={16} /> Rejouer
+                </button>
+                <button className="btn btn--ghost" onClick={() => setPhase('ready')}>
+                  Changer de mode
+                </button>
+              </div>
             </div>
           )}
         </div>
 
-        <div className="maze__pad" aria-label="Commandes tactiles">
-          <button className="btn btn--ghost btn--icon" {...hold('left')} aria-label="Gauche">
-            <Icon name="arrow-left" />
+        <div className="lmaze__pad" aria-label="Commandes tactiles du joueur 1">
+          <button aria-label="Haut" className="lmaze__pad-up" onPointerDown={padPress({ x: 0, y: -1 })} onPointerUp={padRelease} onPointerLeave={padRelease}>
+            <Icon name="arrow-up" size={18} />
           </button>
-          <button className="btn btn--ghost btn--icon" {...hold('up')} aria-label="Haut">
-            <Icon name="arrow-up" />
+          <button aria-label="Gauche" className="lmaze__pad-left" onPointerDown={padPress({ x: -1, y: 0 })} onPointerUp={padRelease} onPointerLeave={padRelease}>
+            <Icon name="arrow-left" size={18} />
           </button>
-          <button className="btn btn--ghost btn--icon" {...hold('down')} aria-label="Bas">
-            <Icon name="arrow-down" />
+          <button aria-label="Tirer" className="lmaze__pad-fire" onPointerDown={onCanvasClick}>
+            <Icon name="spark" size={18} />
           </button>
-          <button className="btn btn--ghost btn--icon" {...hold('right')} aria-label="Droite">
-            <Icon name="arrow-right" />
+          <button aria-label="Droite" className="lmaze__pad-right" onPointerDown={padPress({ x: 1, y: 0 })} onPointerUp={padRelease} onPointerLeave={padRelease}>
+            <Icon name="arrow-right" size={18} />
           </button>
-          <button className="btn btn--holo btn--sm" onClick={shoot} aria-label="Tir laser">
-            Laser
+          <button aria-label="Bas" className="lmaze__pad-down" onPointerDown={padPress({ x: 0, y: 1 })} onPointerUp={padRelease} onPointerLeave={padRelease}>
+            <Icon name="arrow-down" size={18} />
           </button>
         </div>
-
-        <ul className="maze__log" aria-live="polite">
-          {log.map((line, i) => (
-            <li key={`${line}-${i}`}>{line}</li>
-          ))}
-        </ul>
       </div>
 
-      <aside className="maze__side">
-        <section className="maze__legend panel">
-          <h3>Légende</h3>
-          <ul>
-            <li><i style={{ background: COLORS.blue }} /> Porte bleue : bonus de temps et de points</li>
-            <li><i style={{ background: COLORS.red }} /> Porte rouge : commandes inversées 5 s</li>
-            <li><i style={{ background: COLORS.violet }} /> Porte violette : téléportation</li>
-            <li><i style={{ background: COLORS.mystery }} /> Porte grise : effet inconnu</li>
-            <li><i className="is-ring" /> Anneau : la porte change d'état toutes les 4 s</li>
-            <li><i style={{ background: COLORS.crack }} /> Mur fissuré : destructible au laser</li>
-            <li><i style={{ background: COLORS.wall, border: '1px solid #5ee7ff' }} /> Mur blindé : tir = +3 s</li>
-          </ul>
-          <p className="maze__tip">Astuce : trois portes bleues d'affilée déclenchent une séquence spéciale.</p>
-        </section>
-
-        <section className="maze__board panel">
+      <aside className="lmaze__side">
+        <section className="lmaze__panel panel" aria-labelledby="lmaze-top">
           <header>
-            <h3>
-              <Icon name="trophy" size={18} /> Top 10
+            <h3 id="lmaze-top">
+              <Icon name="trophy" size={18} /> Top 10 des Conservateurs
             </h3>
-            {board?.source === 'local' && <span className="chip">local</span>}
+            {board?.source === 'local' && <span className="chip">Local</span>}
           </header>
-          {!board || board.scores.length === 0 ? (
-            <EmptyState art="leaderboard" title="Podium vide" text="Personne n'a encore retrouvé les archives. Soyez le premier nom gravé ici." />
+          {!board ? (
+            <p className="lmaze__muted">Chargement...</p>
+          ) : board.scores.length === 0 ? (
+            <EmptyState art="leaderboard" title="Aucun record" text="Soyez le premier conservateur à sauver les archives." />
           ) : (
-            <ol className="maze__scores">
+            <ol className="lmaze__scores">
               {board.scores.map((s, i) => (
-                <li key={s.id} className={i < 3 ? `is-top is-top-${i + 1}` : ''}>
-                  <span className="mono maze__rank">{i + 1}</span>
-                  <span className="maze__name">{s.username}</span>
+                <li key={s.id} className={i < 3 ? `is-top-${i + 1}` : ''}>
+                  <span className="lmaze__rank-n mono">{i + 1}</span>
+                  <span className="lmaze__name">
+                    {s.username}
+                    {s.mode === 'duo' && <em> duo</em>}
+                  </span>
                   <span className="mono">{s.score}</span>
-                  <span className="mono maze__time">{s.timeSeconds.toFixed(1)} s</span>
                 </li>
               ))}
             </ol>
           )}
         </section>
+
+        <section className="lmaze__panel panel" aria-labelledby="lmaze-legend">
+          <h3 id="lmaze-legend">Les sas temporels</h3>
+          <ul className="lmaze__legend">
+            <li>
+              <i className="is-cyan" /> <strong>Cyan</strong> : +150 et accélération 3 s
+            </li>
+            <li>
+              <i className="is-red" /> <strong>Rouge</strong> : commandes inversées 5 s
+            </li>
+            <li>
+              <i className="is-violet" /> <strong>Violet</strong> : saut vers un autre sas violet
+            </li>
+            <li>
+              <i className="is-gold" /> <strong>Doré</strong> : Cyan, Rouge puis Doré révèle tout, +500
+            </li>
+            <li>
+              <i className="is-scrambled" /> <strong>Brouillé</strong> : effet caché
+            </li>
+          </ul>
+          <h3>Murs et menaces</h3>
+          <ul className="lmaze__legend">
+            <li>
+              <i className="is-cracked" /> Grille instable : 2 tirs pour ouvrir un raccourci
+            </li>
+            <li>
+              <i className="is-armored" /> Marbre renforcé : renvoie le laser, -3 s
+            </li>
+            <li>
+              <i className="is-bot" /> Drone : tire toutes les 2 s, -50 si touché
+            </li>
+            <li>
+              <i className="is-fragment" /> Fragment de mémoire : +100
+            </li>
+          </ul>
+          <p className="lmaze__muted">Les sas changent toutes les 4 s et après chaque passage. Score = points + temps restant × 10.</p>
+        </section>
       </aside>
-    </div>
+    </section>
   );
 }
