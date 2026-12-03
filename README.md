@@ -1,10 +1,10 @@
-# Chrono-Musée 2046
+# Boss Time
 
 **Le Musée des Réussites de l'Humanité (2006 - 2046)** : Nuit de l'Info 2026, 20e édition.
 
 ![Aperçu](frontend/public/og-image.png)
 
-> Vous avez saisi n'importe quoi dans le prompt d'une obscure IA et vous voilà projeté en 2046. De retour en 2026, vos souvenirs du futur s'effacent déjà. Guidé par **Tux-46**, pingouin conservateur en chef, explorez un musée virtuel de 3 étages et 15 portes pour raviver et sauvegarder les inventions, découvertes et aventures humaines de ces quarante années, et les transmettre aux Nuitudiants d'aujourd'hui.
+> Vous avez saisi n'importe quoi dans le prompt d'une obscure IA et vous voilà projeté en 2046. De retour en 2026, vos souvenirs du futur s'effacent déjà. Guidé par **Popo**, pingouin conservateur en chef, explorez un musée virtuel de 3 étages et 15 portes pour raviver et sauvegarder les inventions, découvertes et aventures humaines de ces quarante années, et les transmettre aux Nuitudiants d'aujourd'hui.
 
 ## Sommaire
 
@@ -20,14 +20,17 @@
 
 ## 1. Le projet et le sujet
 
-Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2006 et 2046, « ouvert à toutes et tous », alors que nos souvenirs du futur s'effacent. Le Chrono-Musée en fait une expérience jouable :
+Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2006 et 2046, « ouvert à toutes et tous », alors que nos souvenirs du futur s'effacent. Boss Time en fait une expérience jouable :
 
 | Mécanique | Lien avec le sujet |
 |---|---|
 | **Jauge de Lucidité Mémorielle** (HUD) | Les souvenirs s'effacent : la jauge baisse d'un point toutes les 30 s et la page se désature puis se floute quand elle est basse. Chaque salle visitée, chaque fragment ou anomalie trouvée la ravive. |
-| **Visual novel avec Tux-46** | Introduction avec choix de réponses qui influencent la jauge, puis question obligatoire : *« Souhaitez-vous personnaliser l'apparence de votre guide avant de débuter la visite ? »* |
+| **Écran de lancement** | Splash du pack Brandak affiché 3 secondes, le temps de joindre l'API du musée. |
+| **Map jouable** | Juste après le dialogue et le relooking de Popo, on bascule sur la map du hall. Toute la visite se fait en déplaçant Popo : flèches ou ZQSD, `E` pour interagir, clic ou toucher sur le sol, croix tactile sur mobile. L'ascenseur doré mène aux galeries des 3 étages. |
+| **Ambiance jazz** | Trio jazz swing synthétisé en direct (walking bass, ride, balais, accords Rhodes, vibraphone). |
+| **Visual novel avec Popo** | Introduction avec choix de réponses qui influencent la jauge, puis question obligatoire : *« Souhaitez-vous personnaliser l'apparence de votre guide avant de débuter la visite ? »* |
 | **3 étages, 15 portes** | Étage 1 *L'Éveil Numérique et Collectif* (2006-2020), Étage 2 *Crises, Résilience et Ingéniosité* (2020-2035), Étage 3 *L'Harmonie Technologique et Sociale* (2035-2046). Exploration libre, dans n'importe quel ordre. |
-| **Ouverture Point & Click** | Chaque porte fermée se déverrouille par une micro-interaction du couloir : tableau pivotant, horloge à aligner, statue d'inventeur à réveiller, badge holographique à scanner. |
+| **Ouverture Point & Click** | Chaque porte fermée se déverrouille par une micro-interaction de la galerie : tableau pivotant, horloge à aligner, statue d'inventeur à réveiller, badge holographique à scanner. |
 | **Mini-carte** | Plan en coupe des 3 étages, statut en temps réel de chaque porte (Verrouillée, Déverrouillée, Visitée, Anomalie détectée), téléportation. |
 | **Salles variées** | 7 salles cartel + artefact SVG interactif, 3 scènes animées (interfaces 2006-2046, forêt urbaine jour et nuit, ascenseur spatial), 5 salles de défis. |
 | **Accessibilité** | Navigation complète au clavier, rôles ARIA, `prefers-reduced-motion` respecté, contrastes élevés, tableau de données pour le graphique IoT, commandes tactiles pour les mini-jeux. |
@@ -39,19 +42,18 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 
 ### Défi 1 : Le pingouin prend la page (ESIEA Paris / Kernel Panic Systems)
 
-- **Où :** étage 1, porte 3 *La Bibliothèque Vivante du Web*, et **Mode Exploration Libre** (icône manette du HUD) dans le hall et tous les couloirs.
-- **Quoi :** Tux-46, avec sa personnalisation, quitte la boîte de dialogue et devient un personnage pilotable (Flèches ou ZQSD, Espace pour sauter, Échap pour le rappeler, boutons tactiles sur mobile).
+- **La map du musée** (`frontend/src/components/map/MuseumMap.tsx`, moteur pur `frontend/src/engine/mapMovement.ts`) : après sa discussion avec le visiteur et son relooking, Popo apparaît dans le hall et **on ne se déplace plus que sur la map**. Hall et galeries sont des scènes en HTML et CSS (verrière, murs bleu canard, corniches dorées, marbre, socles cramoisis) où Popo marche en 2,5D : collisions AABB contre les socles, échelle selon la profondeur, caméra qui le suit. Les portes, l'ascenseur doré, l'horloge et la carte de Popo sont des points d'intérêt (`E`, `Entrée` ou clic : Popo marche jusqu'au point puis interagit).
+- **Plateformer DOM :** étage 1, porte 3 *La Bibliothèque Vivante du Web*. Popo, avec sa personnalisation, quitte la boîte de dialogue et devient un personnage pilotable (Flèches ou ZQSD, Espace pour sauter, Échap pour le rappeler, boutons tactiles sur mobile).
 - **Physique DOM** (`frontend/src/engine/domPhysics.ts`) : un moteur 2D léger relit toutes les 250 ms les vraies balises de la page avec `Element.getBoundingClientRect()` :
   - `<h1>`, `<h2>`, `<h3>` : plateformes solides (traversables par dessous) ;
   - `<aside>` et `[data-ladder]` : échelles (conteneurs verticaux) ;
   - `<button>` : ressorts qui propulsent le pingouin (avec animation d'écrasement) ;
   - `<p>` : percuter un paragraphe libère un **Fragment de Mémoire** à attraper. 5 fragments débloquent une **archive secrète** dans le carnet.
-- En mode exploration libre, ce sont les couloirs eux-mêmes (titres de portes, boutons d'étage, paragraphes) qui deviennent le niveau.
 
 ### Défi 2 : Bug dans la Matrice (CESI Saint-Nazaire)
 
 - **Salle principale :** étage 2, porte 5 *Contre-cultures, Raves et Libertés Sonores*. L'ambiance bascule en néon sombre, une boucle **Hard-Tech / Acid Techno** est synthétisée en direct en Web Audio (`frontend/src/services/audioEngine.ts`, 152 BPM : kick saturé, charleston, clap, ligne acide 303 avec glissandos et filtre résonant), avec volume et coupure accessibles et un visualiseur spectral.
-- Tux-46 passe en état `glitched` (aberration chromatique, tremblements, yeux en spirale, dialogues corrompus de type `ERREUR_FLUX_1998`). En sortant, la musique coupe net, le guide redevient normal et s'excuse.
+- Popo passe en état `glitched` (aberration chromatique, tremblements, yeux en spirale, dialogues corrompus de type `ERREUR_FLUX_1998`). En sortant, la musique coupe net, le guide redevient normal et s'excuse, puis le jazz du musée reprend 1,5 s plus tard.
 - **3 anomalies discrètes supplémentaires** dans le reste du musée, plus un **carnet d'enquête** avec indices.
 - **Livrable :** voir [`ANOMALIES.md`](ANOMALIES.md) (4 anomalies, localisation, description, intention). À lire **après** l'évaluation.
 
@@ -82,12 +84,15 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 
 ### Défi 5 : Des designs pro dans votre appli, sans designer (Brandak)
 
+- **Pack Brandak utilisé tel quel :** écran de lancement (`SplashScreen.tsx`, 3 s minimum pendant la connexion à l'API), icône d'application (HUD, onboarding, `manifest.webmanifest`, `apple-touch-icon`) et favicon, dans `frontend/public/brand/`.
+- **QR code au style du pack** (`BrandQrCode.tsx`) : modules arrondis, repères en anneaux bleu marine, logo lune au centre, correction d'erreur H. Utilisé sur le pass du conservateur et la carte de Popo.
+- **Carte de présentation de Popo** (`PopoProfileCard.tsx`) d'après le gabarit de carte profil : nom, badge, QR code du site, portrait de Popo dans la tenue choisie, logo et adresse du site. Elle est accrochée dans le hall (cadre doré à droite de l'ascenseur) et s'exporte en PNG.
 - **Onboarding** (`frontend/src/components/brandak/OnboardingScreen.tsx`) structuré selon les gabarits d'onboarding du kit : illustration, étape, titre, texte, pagination en pastilles, boutons Passer et Suivant, puis **carte de profil** visiteur.
 - **États vides illustrés** (`EmptyState.tsx`) : classement vide, carnet sans anomalie, capteur sans mesure.
 - **Badges de participation** dans la Salle du Conservateur.
 - **Détournement créatif**, étage 3, porte 5 *La Salle du Conservateur* : génération dynamique d'un **Pass Officiel de Conservateur 2046** en SVG (`CuratorPassCard.tsx`) avec pseudonyme, rendu SVG du pingouin personnalisé, rang, portes explorées, anomalies, lucidité, **QR code de validation** (numéro de pass signé par somme de contrôle) et **export PNG ou SVG**.
 - **Aperçu de partage :** balises `og:*` et `twitter:*` dans `frontend/index.html` et image `frontend/public/og-image.png` (1200x630).
-- Les illustrations sont des composants SVG remplaçables : déposez les exports du kit Brandak dans `frontend/public/brandak/` et remplacez le contenu de `Illustrations.tsx` par des `<img>`.
+- Les illustrations d'onboarding restent des composants SVG remplaçables : déposez d'autres exports du kit dans `frontend/public/brand/` et remplacez le contenu de `Illustrations.tsx` par des `<img>`.
 
 ---
 
@@ -113,15 +118,17 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
         ├── types/museum.ts   # Interfaces métier
         ├── data/             # roomsData (15 salles), dialoguesData, anomaliesData, onboardingData
         ├── state/            # MuseumContext : reducer, persistance, synchro API
-        ├── engine/           # domPhysics.ts, mazeEngine.ts : logique pure sans rendu
+        ├── engine/           # mapMovement.ts, domPhysics.ts, mazeEngine.ts : logique pure sans rendu
         ├── services/         # api.ts (avec replis hors ligne), audioEngine.ts (Web Audio)
         └── components/
-            ├── layout/       # TopHud, EntranceHall, MuseumCorridor, MiniMapModal, NotebookModal
+            ├── layout/       # TopHud, MiniMapModal, NotebookModal
+            ├── map/          # MuseumMap : hall et galeries jouables
+            ├── scenery/      # MuseumBackdrop : décor de galerie en SVG
             ├── visual-novel/ # PenguinGuide, PenguinCustomizer, DialogueBox, IntroScene
             ├── doors/        # RoomView, DoorLockPuzzle, InfoRoomView, AnimationRoomView, RaveBugRoomView, ...
             ├── games/        # PenguinDomGame, LaserMazeGame
             ├── iot/          # ChronoSensorTwin
-            └── brandak/      # OnboardingScreen, CuratorPassCard, EmptyState, Illustrations
+            └── brandak/      # SplashScreen, OnboardingScreen, BrandQrCode, PopoProfileCard, CuratorPassCard, ...
 ```
 
 **Séparation logique et présentation :**
@@ -139,15 +146,17 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 | Je veux changer... | Fichier | Comment |
 |---|---|---|
 | Couleurs, polices, rayons, ombres | `frontend/src/styles/variables.css` | Modifier `--bg-primary`, `--accent-gold`, `--accent-holo`, `--accent-glitch`, `--font-display`, `--font-body`, etc. Tout le site suit. |
-| Le fond d'un couloir ou du hall | `variables.css` | Remplacer `--decor-corridor-floor-1` (ou 2, 3, `--decor-hall`) par `url('/decors/etage1.jpg') center/cover`. |
-| Le fond des portes | `frontend/src/components/layout/layout.css` | `.door--floor-1 .door__arch { --door-bg: url('/decors/porte.jpg'); }` (une seule propriété). |
-| Les décors à côté des portes | `layout.css` | `.door__decor--painting { background-image: url(...) }` (classes `--painting`, `--clock`, `--statue`, `--badge`). |
-| Le pingouin | `frontend/src/components/visual-novel/PenguinGuide.tsx` | Chaque partie est un groupe `<g id="tux-body">`, `tux-eyes`, `tux-beak`, `tux-wings`, `tux-belly`, `tux-headwear`, `tux-accessory`... Remplaçable par une `<image>` SVG. |
+| Le style général (verre, façon Apple) | `variables.css` | `--glass-bg`, `--glass-blur`, `--radius-*`. Les boutons primaires sont blancs, les panneaux en verre dépoli. |
+| Le décor de la map | `frontend/src/components/map/map.css` | `.map-wall`, `.map-floor`, `.map-painting--N`, `.map-pedestal__block` : un `background` chacun, remplaçable par une image. Teinte des murs par étage : `.museum-map--level-2 { --wall: ... }`. |
+| La disposition de la map | `MuseumMap.tsx` | `HALL_LAYOUT` et `FLOOR_LAYOUT` : position des portes, de l'ascenseur, des socles (obstacles) et des tableaux. |
+| Le décor de l'accueil | `frontend/src/components/scenery/MuseumBackdrop.tsx` | Galerie en SVG (inspirée de l'image de référence) affichée derrière l'onboarding et l'introduction. |
+| Les portes de la map | `map.css` | `.map-door__leaf` (battants) et `.map-door__arch` (cadre). |
+| Le pingouin | `frontend/src/components/visual-novel/PenguinGuide.tsx` | Chaque partie est un groupe `<g id="popo-body">`, `popo-eyes`, `popo-beak`, `popo-wings`, `popo-belly`, `popo-headwear`, `popo-accessory`... Remplaçable par une `<image>` SVG. |
 | Les options de personnalisation | `PenguinCustomizer.tsx` | Tableaux `PLUMAGE_OPTIONS`, `HEADWEAR_OPTIONS`, `ACCESSORY_OPTIONS`. |
 | Le contenu des salles | `frontend/src/data/roomsData.ts` | Titre, année, textes, type de salle, artefact, mécanisme d'ouverture. |
 | Les dialogues | `frontend/src/data/dialoguesData.ts` | Arbre `INTRO_DIALOGUE` (choix, effet sur la lucidité), lignes du bug, excuses. |
 | Les effets de bug | `frontend/src/styles/glitch.css` | Animations `glitch-shake`, `glitch-slice`, ambiance `.rave-room`. |
-| La musique | `frontend/src/services/audioEngine.ts` | `BPM`, `ACID_PATTERN`, `ACID_ACCENTS`, `ACID_SLIDES`. |
+| La musique | `frontend/src/services/audioEngine.ts` | Jazz : `JAZZ_BPM`, `JAZZ_PROGRESSION` (fondamentale et voicing de chaque mesure). Rave : `BPM`, `ACID_PATTERN`, `ACID_ACCENTS`, `ACID_SLIDES`. |
 
 ---
 

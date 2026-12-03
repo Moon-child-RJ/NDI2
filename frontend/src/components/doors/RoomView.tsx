@@ -33,8 +33,8 @@ export function RoomView({ roomId }: { roomId: number }) {
   return (
     <div className={`view room room--${room.kind} fade-in`} key={room.id}>
       <div className="room-shell__bar">
-        <button className="btn btn--ghost" onClick={() => go({ name: 'corridor', floor: room.floor })}>
-          <Icon name="arrow-left" size={16} /> Retour au couloir de l'étage {room.floor}
+        <button className="btn btn--ghost" onClick={() => go({ name: 'corridor', floor: room.floor, spawn: `door-${room.id}` })}>
+          <Icon name="arrow-left" size={16} /> Retour à la galerie de l'étage {room.floor}
         </button>
         {room.challenge && <span className="chip room-shell__challenge">{room.challenge}</span>}
         {nextOpen && (

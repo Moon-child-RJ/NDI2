@@ -36,7 +36,7 @@ export function MiniMapModal() {
         <header className="modal__header">
           <div>
             <span className="eyebrow">Plan en coupe</span>
-            <h2 id="map-title">Carte du Chrono-Musée</h2>
+            <h2 id="map-title">Plan de Boss Time</h2>
           </div>
           <button className="btn btn--icon btn--ghost" onClick={close} aria-label="Fermer la carte">
             <Icon name="close" />

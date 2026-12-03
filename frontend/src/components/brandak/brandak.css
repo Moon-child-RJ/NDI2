@@ -11,27 +11,37 @@
   justify-content: center;
   gap: var(--space-5);
   padding: var(--space-6) var(--space-4);
-  background: var(--decor-hall);
+  position: relative;
 }
+.onboarding > :not(.scenery) { position: relative; z-index: 1; }
 .onboarding__brand {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   color: var(--accent-gold);
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-soft);
 }
 .onboarding__brand strong {
   display: block;
   font-family: var(--font-display);
   font-size: var(--fs-xl);
+  letter-spacing: -0.03em;
   color: var(--text-primary);
   line-height: 1;
 }
 .onboarding__tagline { font-size: var(--fs-sm); color: var(--text-secondary); }
 .onboarding__card {
-  width: min(520px, 100%);
+  width: min(540px, 100%);
   padding: var(--space-6);
   text-align: center;
-  border-color: var(--border-gold);
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg-strong);
 }
 .onboarding__slide { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 .onboarding__art {
@@ -47,7 +57,7 @@
 .brandak-art__ring { transform-origin: 160px 110px; animation: spin 18s linear infinite; }
 .brandak-art__ring--1 { animation-direction: reverse; animation-duration: 12s; }
 .brandak-art__pixel { animation: pulse-glow 2.4s ease-in-out infinite; }
-.onboarding__title { font-size: var(--fs-2xl); margin: 0; }
+.onboarding__title { font-size: clamp(2rem, 4vw, 2.75rem); margin: 0; letter-spacing: -0.035em; }
 .onboarding__text { color: var(--text-secondary); max-width: 42ch; }
 .onboarding__footer {
   display: flex;
@@ -66,23 +76,23 @@
   background: var(--border-subtle);
   transition: width var(--dur-med) var(--ease-out), background var(--dur-med);
 }
-.onboarding__dot.is-active { width: 28px; background: var(--accent-gold); }
+.onboarding__dot.is-active { background: var(--text-primary); }
 .onboarding__nav { display: flex; gap: var(--space-2); }
 .onboarding__label { font-family: var(--font-display); font-size: var(--fs-lg); margin-top: var(--space-3); }
 .onboarding__input {
   width: 100%;
   padding: 0.85rem 1.1rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-gold);
-  background: var(--bg-primary);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
   font-size: var(--fs-lg);
   text-align: center;
   font-family: var(--font-display);
 }
-.onboarding__input:focus { outline: none; box-shadow: 0 0 0 3px var(--accent-gold-glow); }
+.onboarding__input:focus { outline: none; box-shadow: 0 0 0 4px var(--accent-holo-glow); border-color: var(--accent-holo); }
 .onboarding__cta { width: 100%; margin-top: var(--space-2); }
-.onboarding__credit { font-size: var(--fs-xs); color: var(--text-muted); text-align: center; }
+.onboarding__credit { font-size: var(--fs-xs); color: var(--text-secondary); text-align: center; }
 
 /* ---------------- Carte de profil ---------------- */
 .profile-card {
@@ -189,3 +199,83 @@
 .pass__frame:hover { transform: perspective(1400px) rotateX(0deg) translateY(-4px); }
 .pass__svg { display: block; width: 100%; height: auto; }
 .pass__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+/* ---------------- Ecran de lancement (splash du pack Brandak) ---------------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  background: linear-gradient(135deg, #5d6888 0%, #2a3a66 30%, #172751 50%, #2c3c66 75%, #4a5571 100%);
+  transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out);
+}
+.splash.is-leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+/* Le splash du pack (9:16) reste entier au centre ; ses bords se fondent dans le degrade */
+.splash__art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: min(100vw, 56.25vh);
+  transform: translateX(-50%);
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 38%, #000 62%, transparent 100%);
+  animation: splash-in 900ms var(--ease-out) both;
+}
+@media (max-aspect-ratio: 9/16) {
+  .splash__art { -webkit-mask-image: none; mask-image: none; }
+}
+@keyframes splash-in {
+  from { opacity: 0; transform: translateX(-50%) scale(1.06); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+.splash__content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 61%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 var(--space-5);
+  animation: rise-in 700ms 250ms var(--ease-out) both;
+}
+.splash__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.splash__tag { margin: var(--space-1) 0 var(--space-5); color: rgba(255, 255, 255, 0.72); font-size: var(--fs-md); }
+.splash__progress {
+  width: 180px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.splash__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #e8c234;
+  transform-origin: left center;
+  animation: splash-progress 3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes splash-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.splash__status { margin: var(--space-3) 0 0; font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.6); }
+@media (prefers-reduced-motion: reduce) {
+  .splash, .splash__art, .splash__content, .splash__progress span { animation: none; transition: opacity 200ms linear; }
+}
+.onboarding__brand img.onboarding__logo { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+
+/* ---------------- Carte de profil de Popo ---------------- */
+.popo-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.popo-card__svg { width: min(420px, 100%); height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }

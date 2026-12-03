@@ -1,5 +1,5 @@
 /* =====================================================================
-   Types metier du Chrono-Musee 2046
+   Types metier de Boss Time
    ===================================================================== */
 
 export type FloorId = 1 | 2 | 3;
@@ -49,7 +49,7 @@ export interface Room {
   lockPuzzle: LockPuzzleType;
   artifact?: ArtifactKind;
   scene?: AnimationScene;
-  /** Courte phrase de Tux-46 a l'entree de la salle */
+  /** Courte phrase de Popo a l'entree de la salle */
   guideLine: string;
   /** Mention du defi partenaire integre a la salle */
   challenge?: string;
@@ -122,8 +122,9 @@ export interface AnomalyClue {
 export type View =
   | { name: 'onboarding' }
   | { name: 'intro' }
-  | { name: 'hall' }
-  | { name: 'corridor'; floor: FloorId }
+  /** spawn : point d'apparition de Popo sur la map ('entrance', 'elevator', 'door-N') */
+  | { name: 'hall'; spawn?: string }
+  | { name: 'corridor'; floor: FloorId; spawn?: string }
   | { name: 'room'; roomId: number };
 
 export interface VisitorState {

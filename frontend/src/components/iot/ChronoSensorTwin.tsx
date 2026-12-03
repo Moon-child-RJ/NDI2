@@ -22,7 +22,7 @@ const METRICS: Record<Metric, { label: string; unit: string; max: number; warn: 
 };
 
 const POLL_MS = 2500;
-const MQTT_TOPIC = 'chrono-musee/etage-1/salle-5/m46';
+const MQTT_TOPIC = 'boss-time/etage-1/salle-5/m46';
 
 interface Live {
   stabilityValue: number;

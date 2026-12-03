@@ -35,24 +35,20 @@ export function TopHud() {
       audioEngine.toggleMute();
       return;
     }
-    if (track === 'ambient' && !muted) audioEngine.stopAll();
+    if (track === 'ambient' && !muted) audioEngine.silence();
     else {
       audioEngine.setMuted(false);
       audioEngine.playAmbient();
     }
   };
   const audioOn = track !== 'none' && !muted;
-  const canExplore = view.name === 'corridor' || view.name === 'hall';
 
   return (
     <header className={`hud ${ui.glitched ? 'hud--glitched' : ''}`}>
       <button className="hud__brand" onClick={() => go({ name: 'hall' })} aria-label="Retour au hall">
-        <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
-          <path d="M14 50V26L32 12l18 14v24" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" />
-          <circle cx="32" cy="34" r="9" fill="none" stroke="#5ee7ff" strokeWidth="4" />
-        </svg>
+        <img className="hud__brand-icon" src="/brand/app-icon-192.png" alt="" width={30} height={30} />
         <span className="hud__brand-text">
-          Chrono-Musée <em>2046</em>
+          Boss <em>Time</em>
         </span>
       </button>
 
@@ -80,17 +76,6 @@ export function TopHud() {
         <span className="hud__progress chip mono" title="Portes visitées">
           <Icon name="door" size={14} /> {visitor.visitedDoors.length}/{TOTAL_DOORS}
         </span>
-        {canExplore && (
-          <button
-            className={`btn btn--icon ${ui.freeExplore ? 'btn--holo' : 'btn--ghost'}`}
-            onClick={() => toggle('freeExplore')}
-            aria-pressed={ui.freeExplore}
-            title="Mode Exploration Libre : pilotez Tux-46 sur la page"
-            aria-label="Mode Exploration Libre"
-          >
-            <Icon name="gamepad" />
-          </button>
-        )}
         <button className="btn btn--icon btn--ghost" onClick={() => toggle('mapOpen', true)} aria-label="Ouvrir la carte" title="Carte du musée">
           <Icon name="map" />
         </button>

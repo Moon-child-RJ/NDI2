@@ -45,7 +45,7 @@ export function OnboardingArt({ kind }: { kind: OnboardingIllustration }) {
         <svg viewBox="0 0 320 220" className="brandak-art" aria-hidden="true">
           <path d="M40 80 L160 24 L280 80 Z" fill="#1a1f33" stroke="#d8b46a" strokeWidth="2.5" />
           <text x="160" y="73" textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontSize="11" fill="#d8b46a" letterSpacing="2">
-            CHRONO-MUSÉE
+            BOSS TIME
           </text>
           <rect x="48" y="80" width="224" height="10" fill="#d8b46a" opacity="0.8" />
           {[0, 1, 2, 3, 4].map((i) => (

@@ -1,6 +1,6 @@
 /* =====================================================================
-   Moteur audio du Chrono-Musee (Web Audio API, aucune dependance).
-   - Ambiance musee : nappe douce + carillons aleatoires.
+   Moteur audio de Boss Time (Web Audio API, aucune dependance).
+   - Ambiance musee : trio jazz swing (contrebasse, ride, balais, Rhodes).
    - Salle Rave : boucle Hard-Tech / Acid Techno synthetisee en direct
      (kick sature, charleston, clap, ligne de basse acide 303).
    ===================================================================== */
@@ -16,6 +16,25 @@ const SCHEDULE_AHEAD_S = 0.12;
 const ACID_PATTERN: (number | null)[] = [0, 0, 12, 0, 3, null, 0, 15, 0, 7, 0, 12, null, 10, 0, 3];
 const ACID_ACCENTS = new Set([2, 7, 11, 13]);
 const ACID_SLIDES = new Set([3, 9, 14]);
+
+// Jazz : tempo medium swing et grille de 8 mesures en Fa (notes MIDI).
+const JAZZ_BPM = 112;
+interface JazzChord {
+  root: number;
+  minor: boolean;
+  voicing: number[];
+}
+const JAZZ_PROGRESSION: JazzChord[] = [
+  { root: 43, minor: true, voicing: [58, 62, 65, 69] }, // Gm9
+  { root: 36, minor: false, voicing: [58, 64, 69, 74] }, // C13
+  { root: 41, minor: false, voicing: [57, 60, 64, 67] }, // Fmaj9
+  { root: 38, minor: true, voicing: [53, 57, 60, 64] }, // Dm9
+  { root: 43, minor: true, voicing: [58, 62, 65, 69] }, // Gm9
+  { root: 36, minor: false, voicing: [58, 64, 69, 74] }, // C13
+  { root: 41, minor: false, voicing: [57, 60, 64, 67] }, // Fmaj9
+  { root: 38, minor: false, voicing: [54, 60, 64, 69] }, // D9
+];
+const midiToHz = (note: number) => 440 * Math.pow(2, (note - 69) / 12);
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -38,8 +57,12 @@ class AudioEngine {
   private acidFilter: BiquadFilterNode | null = null;
   private acidGain: GainNode | null = null;
 
-  private ambientNodes: AudioNode[] = [];
-  private chimeTimer: number | null = null;
+  private jazzTimer: number | null = null;
+  private jazzNextTime = 0;
+  private jazzStep = 0;
+  private userSilenced = false;
+  private ambientBeforeRave = false;
+  private resumeTimer: number | null = null;
 
   private subscribers = new Set<() => void>();
 
@@ -155,79 +178,60 @@ class AudioEngine {
     this.notify();
   }
 
-  /* ---------------- Ambiance musee ---------------- */
+  /* ---------------- Ambiance musee : trio jazz swing ---------------- */
 
+  /**
+   * Boucle jazz synthetisee : contrebasse en walking bass, ride swing,
+   * balais sur 2 et 4, accords facon Rhodes et quelques notes de vibraphone.
+   * Grille de 8 mesures en Fa majeur (ii-V-I).
+   */
   playAmbient() {
     const ctx = this.ensureContext();
     if (!ctx || !this.ambientBus) return;
+    this.userSilenced = false;
     this.stopHardTech();
     if (this.track === 'ambient') return;
     this.track = 'ambient';
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 900;
-    filter.connect(this.ambientBus);
-
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.value = 0.07;
-    lfoGain.gain.value = 400;
-    lfo.connect(lfoGain).connect(filter.frequency);
-    lfo.start();
-
-    const pad = [110, 164.81, 220.5, 277.18].map((freq, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
-      osc.frequency.value = freq;
-      osc.detune.value = (i - 1.5) * 6;
-      const g = ctx.createGain();
-      g.gain.value = 0.05;
-      osc.connect(g).connect(filter);
-      osc.start();
-      return [osc, g] as const;
-    });
-
-    this.ambientNodes = [filter, lfo, lfoGain, ...pad.flat()];
     this.ambientBus.gain.cancelScheduledValues(ctx.currentTime);
     this.ambientBus.gain.setValueAtTime(0, ctx.currentTime);
-    this.ambientBus.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 2.5);
+    this.ambientBus.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 1.8);
 
-    const chime = () => {
-      if (!this.ctx || !this.ambientBus || this.track !== 'ambient') return;
-      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
-      const t = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.05, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.5);
-      osc.connect(g).connect(this.ambientBus);
-      osc.start(t);
-      osc.stop(t + 3.6);
-    };
-    this.chimeTimer = window.setInterval(chime, 4200);
+    this.jazzStep = 0;
+    this.jazzNextTime = ctx.currentTime + 0.08;
+    this.jazzTimer = window.setInterval(() => this.jazzScheduler(), LOOKAHEAD_MS);
     this.notify();
   }
 
-  private stopAmbient() {
-    if (this.chimeTimer !== null) {
-      clearInterval(this.chimeTimer);
-      this.chimeTimer = null;
+  /** Relance le jazz si le visiteur ne l'a pas coupe lui-meme (premier geste sur la map). */
+  autoStartAmbient() {
+    if (this.track === 'none' && !this.userSilenced) this.playAmbient();
+  }
+
+  /** Coupe la musique a la demande du visiteur : elle ne redemarre plus seule. */
+  silence() {
+    this.userSilenced = true;
+    this.stopAll();
+  }
+
+  /** Sortie de la salle Rave : coupure nette, puis retour du jazz apres 1,5 s. */
+  exitRave() {
+    const resume = this.ambientBeforeRave && !this.userSilenced;
+    this.stopAll();
+    if (this.resumeTimer !== null) clearTimeout(this.resumeTimer);
+    if (resume) {
+      this.resumeTimer = window.setTimeout(() => {
+        this.resumeTimer = null;
+        if (this.track === 'none') this.playAmbient();
+      }, 1500);
     }
-    this.ambientNodes.forEach((node) => {
-      if (node instanceof OscillatorNode) {
-        try {
-          node.stop();
-        } catch {
-          /* deja arrete */
-        }
-      }
-      node.disconnect();
-    });
-    this.ambientNodes = [];
+  }
+
+  private stopAmbient() {
+    if (this.jazzTimer !== null) {
+      clearInterval(this.jazzTimer);
+      this.jazzTimer = null;
+    }
     if (this.ambientBus && this.ctx) {
       this.ambientBus.gain.cancelScheduledValues(this.ctx.currentTime);
       this.ambientBus.gain.setValueAtTime(0, this.ctx.currentTime);
@@ -235,11 +239,182 @@ class AudioEngine {
     if (this.track === 'ambient') this.track = 'none';
   }
 
+  private jazzScheduler() {
+    const ctx = this.ctx;
+    if (!ctx || this.track !== 'ambient') return;
+    const third = 60 / JAZZ_BPM / 3;
+    while (this.jazzNextTime < ctx.currentTime + SCHEDULE_AHEAD_S) {
+      this.playJazzStep(this.jazzStep, this.jazzNextTime, third * 3);
+      this.jazzNextTime += third;
+      this.jazzStep = (this.jazzStep + 1) % (JAZZ_PROGRESSION.length * 12);
+    }
+  }
+
+  /** Un pas = un tiers de temps (croche de triolet) : 12 pas par mesure. */
+  private playJazzStep(stepIndex: number, t: number, beat: number) {
+    const barIndex = Math.floor(stepIndex / 12);
+    const inBar = stepIndex % 12;
+    const beatInBar = Math.floor(inBar / 3);
+    const sub = inBar % 3; // 0 = sur le temps, 2 = croche swing
+    const chord = JAZZ_PROGRESSION[barIndex];
+    const next = JAZZ_PROGRESSION[(barIndex + 1) % JAZZ_PROGRESSION.length];
+
+    if (sub === 0) {
+      // Contrebasse : walking bass, note d'approche chromatique sur le 4e temps
+      const r = chord.root;
+      const line = [r, r + (chord.minor ? 3 : 4), r + 7, next.root + (Math.random() < 0.5 ? -1 : 1)];
+      if (beatInBar === 2 && Math.random() < 0.35) line[2] = r + 12;
+      this.jazzBass(midiToHz(line[beatInBar]), t, beat);
+
+      // Ride sur chaque temps, balais et charleston au pied sur 2 et 4
+      this.jazzRide(t, 0.09);
+      if (beatInBar % 2 === 1) {
+        this.jazzBrush(t);
+        this.jazzHat(t);
+      }
+    } else if (sub === 2) {
+      // "ding-da-ding" : la croche swing sur 2 et 4
+      if (beatInBar % 2 === 1) this.jazzRide(t, 0.05);
+    }
+
+    // Comping facon Rhodes : rythme Charleston (1 et "et" de 2), parfois anticipe
+    const comp =
+      (inBar === 0 && Math.random() < 0.8) ||
+      (inBar === 5 && Math.random() < 0.75) ||
+      (inBar === 11 && Math.random() < 0.2);
+    if (comp) this.jazzChord(inBar === 11 ? next.voicing : chord.voicing, t, inBar === 5 ? beat * 0.9 : beat * 1.6);
+
+    // Vibraphone : quelques notes de l'accord, rares et legeres
+    if ((sub === 0 || sub === 2) && Math.random() < 0.12) {
+      const pool = chord.voicing;
+      this.jazzVibe(midiToHz(pool[Math.floor(Math.random() * pool.length)] + 12), t);
+    }
+  }
+
+  private jazzBass(freq: number, t: number, beat: number) {
+    const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    sub.type = 'sine';
+    osc.frequency.value = freq;
+    sub.frequency.value = freq;
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1100, t);
+    filter.frequency.exponentialRampToValueAtTime(380, t + 0.25);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.34, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.18);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + beat * 0.98);
+    osc.connect(filter);
+    sub.connect(filter);
+    filter.connect(g).connect(this.ambientBus!);
+    osc.start(t);
+    sub.start(t);
+    osc.stop(t + beat);
+    sub.stop(t + beat);
+  }
+
+  private noiseHit(t: number, type: BiquadFilterType, freq: number, q: number, peak: number, attack: number, decay: number) {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    src.connect(filter).connect(g).connect(this.ambientBus!);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + attack + decay + 0.02);
+  }
+
+  private jazzRide(t: number, peak: number) {
+    this.noiseHit(t, 'highpass', 6500, 0.7, peak * 0.7, 0.002, 0.45);
+    // timbre metallique de la cymbale
+    const ctx = this.ctx!;
+    [5120, 7340].forEach((f) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(peak * 0.03, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g).connect(this.ambientBus!);
+      o.start(t);
+      o.stop(t + 0.32);
+    });
+  }
+
+  private jazzBrush(t: number) {
+    this.noiseHit(t - 0.03, 'bandpass', 2600, 0.8, 0.05, 0.05, 0.16);
+  }
+
+  private jazzHat(t: number) {
+    this.noiseHit(t, 'highpass', 8000, 1, 0.035, 0.002, 0.05);
+  }
+
+  private jazzChord(voicing: number[], t: number, length: number) {
+    const ctx = this.ctx!;
+    voicing.forEach((note, i) => {
+      const freq = midiToHz(note);
+      const at = t + i * 0.008; // leger arpege de la main
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(0.045, at + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.018, at + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      const body = ctx.createOscillator();
+      body.type = 'sine';
+      body.frequency.value = freq;
+      const bell = ctx.createOscillator();
+      const bellGain = ctx.createGain();
+      bell.type = 'sine';
+      bell.frequency.value = freq * 2.01;
+      bellGain.gain.setValueAtTime(0.35, at);
+      bellGain.gain.exponentialRampToValueAtTime(0.01, at + 0.3);
+      body.connect(g);
+      bell.connect(bellGain).connect(g);
+      g.connect(this.ambientBus!);
+      body.start(at);
+      bell.start(at);
+      body.stop(at + length + 0.05);
+      bell.stop(at + length + 0.05);
+    });
+  }
+
+  private jazzVibe(freq: number, t: number) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    const trem = ctx.createOscillator();
+    const tremGain = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    trem.frequency.value = 5.5;
+    tremGain.gain.value = 0.012;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.035, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    trem.connect(tremGain).connect(g.gain);
+    o.connect(g).connect(this.ambientBus!);
+    o.start(t);
+    trem.start(t);
+    o.stop(t + 1.65);
+    trem.stop(t + 1.65);
+  }
+
   /* ---------------- Hard-Tech / Acid ---------------- */
 
   playHardTech() {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus || !this.distortion) return;
+    if (this.track !== 'hardtech') this.ambientBeforeRave = this.track === 'ambient' || !this.userSilenced;
     this.stopAmbient();
     if (this.track === 'hardtech') return;
     this.track = 'hardtech';
