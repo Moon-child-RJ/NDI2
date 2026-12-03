@@ -26,7 +26,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 |---|---|
 | **Jauge de Lucidité Mémorielle** (HUD) | Les souvenirs s'effacent : la jauge baisse d'un point toutes les 30 s et la page se désature puis se floute quand elle est basse. Chaque salle visitée, chaque fragment ou anomalie trouvée la ravive. |
 | **Écran de lancement** | Splash du pack Brandak affiché 3 secondes, le temps de joindre l'API du musée. |
-| **Map jouable** | Juste après le dialogue et le relooking de Popo, on bascule sur la map du hall. Toute la visite se fait en déplaçant Popo : flèches ou ZQSD, `E` pour interagir, clic ou toucher sur le sol, croix tactile sur mobile. L'ascenseur doré mène aux galeries des 3 étages. |
+| **Map jouable** | Juste après le dialogue et le relooking de Popo, on bascule sur la map du hall. Toute la visite se fait en déplaçant Popo : flèches ou ZQSD, `Entrée` pour interagir, clic ou toucher sur le sol, croix tactile sur mobile. L'ascenseur mène aux galeries des 3 étages et se pilote au clavier (flèches puis `Entrée`, ou `H`, `1`, `2`, `3`). |
 | **Ambiance jazz** | Trio jazz swing synthétisé en direct (walking bass, ride, balais, accords Rhodes, vibraphone). |
 | **Visual novel avec Popo** | Introduction avec choix de réponses qui influencent la jauge, puis question obligatoire : *« Souhaitez-vous personnaliser l'apparence de votre guide avant de débuter la visite ? »* |
 | **3 étages, 15 portes** | Étage 1 *L'Éveil Numérique et Collectif* (2006-2020), Étage 2 *Crises, Résilience et Ingéniosité* (2020-2035), Étage 3 *L'Harmonie Technologique et Sociale* (2035-2046). Exploration libre, dans n'importe quel ordre. |
@@ -42,7 +42,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 
 ### Défi 1 : Le pingouin prend la page (ESIEA Paris / Kernel Panic Systems)
 
-- **La map du musée** (`frontend/src/components/map/MuseumMap.tsx`, moteur pur `frontend/src/engine/mapMovement.ts`) : après sa discussion avec le visiteur et son relooking, Popo apparaît dans le hall et **on ne se déplace plus que sur la map**. Hall et galeries sont des scènes en HTML et CSS (verrière, murs bleu canard, corniches dorées, marbre, socles cramoisis) où Popo marche en 2,5D : collisions AABB contre les socles, échelle selon la profondeur, caméra qui le suit. Les portes, l'ascenseur doré, l'horloge et la carte de Popo sont des points d'intérêt (`E`, `Entrée` ou clic : Popo marche jusqu'au point puis interagit).
+- **La map du musée** (`frontend/src/components/map/MuseumMap.tsx`, moteur pur `frontend/src/engine/mapMovement.ts`) : après sa discussion avec le visiteur et son relooking, Popo apparaît dans le hall et **on ne se déplace plus que sur la map**. Hall et galeries sont des scènes en HTML et CSS (verrière, murs bleu canard, corniches dorées, marbre, socles cramoisis) où Popo marche en 2,5D : collisions AABB contre les socles, échelle selon la profondeur, caméra qui le suit. Les portes, l'ascenseur, l'horloge et la carte de Popo sont des points d'intérêt (`Entrée` ou clic : Popo marche jusqu'au point puis interagit).
 - **Plateformer DOM :** étage 1, porte 3 *La Bibliothèque Vivante du Web*. Popo, avec sa personnalisation, quitte la boîte de dialogue et devient un personnage pilotable (Flèches ou ZQSD, Espace pour sauter, Échap pour le rappeler, boutons tactiles sur mobile).
 - **Physique DOM** (`frontend/src/engine/domPhysics.ts`) : un moteur 2D léger relit toutes les 250 ms les vraies balises de la page avec `Element.getBoundingClientRect()` :
   - `<h1>`, `<h2>`, `<h3>` : plateformes solides (traversables par dessous) ;
@@ -70,17 +70,22 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 
 ### Défi 4 : Dédale emagresal of ze night (LaserGame Evolution)
 
-- **Où :** étage 2, porte 3 *Le Dédale des Archives Perdues*.
-- **Jeu** (`frontend/src/components/games/LaserMazeGame.tsx`, logique dans `frontend/src/engine/mazeEngine.ts`) : labyrinthe 2D néon sur `<canvas>`, généré à chaque partie, piloté par un drone contre un chronomètre de 150 s.
-- **Portes à effets :**
-  - bleue : +150 pts et 5 s de bonus ;
-  - rouge : commandes inversées pendant 5 s ;
-  - violette : téléportation vers un autre secteur ;
-  - grise « ? » : effet inconnu, l'apparence ne révèle pas l'effet ;
-  - **portes cycliques** (anneau) : elles changent d'état toutes les 4 s ;
-  - **séquence** : 3 portes bleues d'affilée donnent +300 pts et changent toutes les portes rouges en bleues pendant 8 s.
-- **Laser** (Espace ou clic) : détruit les murs fissurés (raccourcis, +20 pts). Tirer sur un mur blindé coûte 3 s.
-- **Classement persistant :** en fin de partie, saisie du pseudonyme, `POST /api/leaderboard` (PostgreSQL), Top 10 affiché avec un état vide illustré.
+- **Où :** étage 2, porte 3 *La Chambre Forte des Archives Oubliées*.
+- **Histoire :** pour protéger les découvertes de 2020 à 2035 des failles temporelles, les conservateurs de 2046 les ont enfermées dans un dédale laser. Le pingouin du visiteur (avec ses accessoires), armé d'un scanneur laser, doit rejoindre le **terminal central** au plus vite en ramassant des fragments de mémoire.
+- **Fichiers isolés :** rendu et interface dans `frontend/src/components/games/LaserMazeGame.tsx` et `laser-maze.css` (palette des murs et des sas dans la constante `PALETTE`), règles dans `frontend/src/engine/laserMaze.ts` (constante `RULES`), sons dans `frontend/src/services/mazeSounds.ts`.
+- **Carte 2D vue de dessus** sur `<canvas>`, grille de 20 x 15 cases : bleu nuit, néon cyan, murs en marbre holographique. La carte est fixe (graine 2046) pour que tout le monde joue le même dédale et que le fantôme reste pertinent. Chronomètre de 120 s.
+- **Sas temporels** : ils changent d'état toutes les 4 s et après chaque passage. Certains sont **brouillés** (gris, « ? ») et cachent leur effet.
+  - **Cyan** (flux stable) : +150 points et accélération pendant 3 s ;
+  - **Rouge** (inversion cognitive) : haut et bas, gauche et droite inversés pendant 5 s, avec alarme sonore et alerte visuelle ;
+  - **Violet** (saut quantique) : téléportation vers un autre sas violet ;
+  - **Doré** (séquence secrète) : franchir Cyan, puis Rouge, puis Doré rend tous les sas visibles et positifs pendant 10 s (+500 points). La progression s'affiche dans le HUD.
+- **Laser** (`Espace` ou clic) : les **grilles instables** cèdent en 2 tirs et ouvrent un raccourci vers le terminal (+20). Le **marbre renforcé** (bordure dorée et rivets) renvoie le rayon et coûte 3 s au chronomètre.
+- **Sons synthétisés** en Web Audio : tir, impacts, alarme d'inversion, téléportation, révélation, fragments, victoire.
+- **Score** = points collectés + (temps restant x 10), vérifié côté serveur. Le pseudo est pré-rempli avec celui choisi à l'entrée du musée, puis `POST /api/scores/lasergame`. Le **Top 10 des Conservateurs** (`GET /api/scores/lasergame`) s'affiche à côté du plateau.
+- **Bonus :**
+  - **Drones patrouilleurs** : 2 drones font des allers-retours dans les plus longs couloirs et tirent un laser lent toutes les 2 s, vers vous s'ils vous voient (-50 points). Un tir de scanneur les neutralise 2,5 s.
+  - **Mode Duo** en local : un second pingouin apparaît dans le coin opposé (J1 aux flèches et `Entrée` pour tirer, J2 à `ZQSD` et `Espace`). Le premier arrivé au terminal remporte le bonus de temps.
+  - **Replay fantôme** : le trajet du joueur est enregistré toutes les 100 ms et sauvegardé en base avec le score (`ghostPath`). Le fantôme holographique du meilleur score solo (`GET /api/scores/lasergame/ghost`) rejoue sa course pendant la vôtre.
 
 ### Défi 5 : Des designs pro dans votre appli, sans designer (Brandak)
 
@@ -108,7 +113,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 │   ├── prisma/migrations/    # Migrations SQL appliquées au démarrage
 │   └── src/
 │       ├── index.ts          # Serveur, CORS, healthcheck, ticker IoT
-│       ├── routes/           # visitorRoutes, leaderboardRoutes, iotRoutes
+│       ├── routes/           # visitorRoutes, laserScoreRoutes, leaderboardRoutes, iotRoutes
 │       └── controllers/      # museumController : logique métier + validation Zod
 └── frontend/                 # React 18 + Vite + TypeScript
     ├── nginx.conf            # Statique + reverse-proxy /api -> backend:3000
@@ -118,7 +123,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
         ├── types/museum.ts   # Interfaces métier
         ├── data/             # roomsData (15 salles), dialoguesData, anomaliesData, onboardingData
         ├── state/            # MuseumContext : reducer, persistance, synchro API
-        ├── engine/           # mapMovement.ts, domPhysics.ts, mazeEngine.ts : logique pure sans rendu
+        ├── engine/           # mapMovement.ts, domPhysics.ts, laserMaze.ts : logique pure sans rendu
         ├── services/         # api.ts (avec replis hors ligne), audioEngine.ts (Web Audio)
         └── components/
             ├── layout/       # TopHud, MiniMapModal, NotebookModal
@@ -126,7 +131,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
             ├── scenery/      # MuseumBackdrop : décor de galerie en SVG
             ├── visual-novel/ # PenguinGuide, PenguinCustomizer, DialogueBox, IntroScene
             ├── doors/        # RoomView, DoorLockPuzzle, InfoRoomView, AnimationRoomView, RaveBugRoomView, ...
-            ├── games/        # PenguinDomGame, LaserMazeGame
+            ├── games/        # PenguinDomGame, LaserMazeGame (+ laser-maze.css)
             ├── iot/          # ChronoSensorTwin
             └── brandak/      # SplashScreen, OnboardingScreen, BrandQrCode, PopoProfileCard, CuratorPassCard, ...
 ```
@@ -213,8 +218,9 @@ docker compose up -d --build
    | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | db | `chrono`, *secret*, `chronomusee` |
    | `DATABASE_URL` | backend | `postgresql://chrono:<secret>@db:5432/chronomusee?schema=public` |
    | `IOT_TICK_MS` | backend | `5000` |
-   | `ADMIN_TOKEN` | backend | jeton pour supprimer un score (`DELETE /api/leaderboard/:id`) |
+   | `ADMIN_TOKEN` | backend | jeton pour supprimer un score (`DELETE /api/scores/lasergame/:id`) |
    | `FRONTEND_PORT` | frontend | `80` |
+   | `VITE_PUBLIC_URL` | frontend (build) | adresse publique du site, affichée et encodée dans le QR de la carte de Popo (sinon : origine du site, ou nuitdelinfo.com en local) |
 
 4. **Persistance :** attacher un volume persistant au chemin `/var/lib/postgresql/data` du service `db` (volume nommé `pgdata`). Les migrations Prisma sont idempotentes et rejouées à chaque démarrage du backend.
 5. **Santé :** `GET /api/health` renvoie `{"status":"ok","database":"up"}` ; il est utilisable comme sonde de disponibilité.
@@ -230,9 +236,11 @@ docker compose up -d --build
 | `POST` | `/api/visitors` | Créer un visiteur `{ username, penguinConfig }` |
 | `GET` | `/api/visitors/:id` | Lire un profil |
 | `PATCH` | `/api/visitors/:id` | Sauver personnalisation, portes, anomalies, lucidité (les listes sont fusionnées) |
-| `GET` | `/api/leaderboard` | Top 10 du Dédale (score décroissant puis temps croissant) |
-| `POST` | `/api/leaderboard` | Enregistrer `{ username, score, timeSeconds }`, renvoie le rang |
-| `DELETE` | `/api/leaderboard/:id` | Modération (en-tête `x-admin-token`) |
+| `GET` | `/api/scores/lasergame` | Top 10 des Conservateurs (score décroissant puis temps croissant) |
+| `POST` | `/api/scores/lasergame` | Enregistrer `{ username, points, timeLeft, score, mode, ghostPath? }` (score = points + timeLeft x 10), renvoie le rang |
+| `GET` | `/api/scores/lasergame/ghost` | Trajet du meilleur score solo pour le replay fantôme |
+| `DELETE` | `/api/scores/lasergame/:id` | Modération (en-tête `x-admin-token`) |
+| `GET` `POST` | `/api/leaderboard` | Ancienne route du classement, conservée pour compatibilité |
 | `GET` | `/api/iot/telemetry?limit=60&visitorId=` | Historique du Chrono-Sensor M-46 |
 | `POST` | `/api/iot/anomaly` | Pic d'anomalie (déclenché par la salle Rave) |
 
