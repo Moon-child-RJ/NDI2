@@ -43,7 +43,7 @@ export function RaveBugRoomView({ room }: { room: Room }) {
     return () => {
       clearInterval(id);
       unsubscribe();
-      audioEngine.stopAll();
+      audioEngine.exitRave();
       setGlitched(false);
       sayRef.current(RAVE_EXIT_APOLOGY, 'worried');
     };

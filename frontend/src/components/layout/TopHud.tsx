@@ -35,7 +35,7 @@ export function TopHud() {
       audioEngine.toggleMute();
       return;
     }
-    if (track === 'ambient' && !muted) audioEngine.stopAll();
+    if (track === 'ambient' && !muted) audioEngine.silence();
     else {
       audioEngine.setMuted(false);
       audioEngine.playAmbient();
