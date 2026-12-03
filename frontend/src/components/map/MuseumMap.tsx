@@ -122,8 +122,7 @@ const KEY_DIRS: Record<string, Vec> = {
 
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
-const isControl = (el: EventTarget | null) =>
-  el instanceof HTMLElement && (['BUTTON', 'A'].includes(el.tagName) || el.getAttribute('role') === 'button');
+const inDialogue = (el: EventTarget | null) => el instanceof HTMLElement && !!el.closest('.modal-backdrop, .dialogue__choices, .dialogue__choice');
 
 function Statue({ kind }: { kind: Pedestal['kind'] }) {
   switch (kind) {
@@ -321,7 +320,8 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
         target.current = null;
         return;
       }
-      if (k === 'e' || ((k === 'enter' || k === ' ') && !isControl(e.target))) {
+      // Entree : interagir avec le point d'interet le plus proche (porte, ascenseur, horloge, carte)
+      if (k === 'enter' && !inDialogue(e.target)) {
         if (nearRef.current) {
           e.preventDefault();
           interactRef.current(nearRef.current.id);
@@ -517,12 +517,12 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
           </button>
         )}
 
-        {/* Ascenseur dore */}
+        {/* Ascenseur */}
         <button
           className={`map-elevator ${near?.id === 'elevator' ? 'is-near' : ''}`}
           style={{ left: layout.elevatorX }}
           onClick={() => walkTo('elevator')}
-          aria-label="Ascenseur doré : changer d'étage"
+          aria-label="Ascenseur : changer d'étage"
         >
           <span className="map-elevator__indicator mono">{level === 0 ? 'H' : level}</span>
           <span className="map-elevator__doors" aria-hidden="true">
@@ -589,13 +589,13 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
 
       {promptLabel && !paused && (
         <button className="map-ui map-ui--prompt glass" onClick={() => near && interact(near.id)}>
-          <kbd>E</kbd>
+          <kbd>Entrée</kbd>
           {promptLabel}
         </button>
       )}
 
       <p className="map-ui map-ui--help glass">
-        <kbd>ZQSD</kbd> ou <kbd>flèches</kbd> pour marcher, <kbd>E</kbd> pour interagir, ou touchez le sol.
+        <kbd>ZQSD</kbd> ou <kbd>flèches</kbd> pour marcher, <kbd>Entrée</kbd> pour interagir, ou touchez le sol.
       </p>
 
       <div className="map-pad" aria-label="Commandes tactiles">
@@ -613,56 +613,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
         </button>
       </div>
 
-      {elevatorOpen && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="elevator-title" onClick={() => setElevatorOpen(false)}>
-          <div className="map-elevator-panel panel" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && setElevatorOpen(false)}>
-            <header>
-              <span className="eyebrow">Ascenseur doré</span>
-              <h2 id="elevator-title">Choisir un étage</h2>
-            </header>
-            <div className="map-elevator-panel__list">
-              {[...FLOORS].reverse().map((f) => {
-                const fr = roomsOfFloor(f.id as FloorId);
-                const done = fr.filter((r) => ['visited', 'anomaly'].includes(doorStatus(r.id))).length;
-                return (
-                  <button
-                    key={f.id}
-                    className="map-elevator-panel__floor"
-                    disabled={level === f.id}
-                    autoFocus={level === 0 && f.id === 1}
-                    onClick={() => go({ name: 'corridor', floor: f.id as FloorId, spawn: 'elevator' })}
-                  >
-                    <span className="map-elevator-panel__num">{f.id}</span>
-                    <span className="map-elevator-panel__body">
-                      <strong>{f.title}</strong>
-                      <span>
-                        {f.period} · {done}/5 salles
-                      </span>
-                    </span>
-                    {level === f.id ? <span className="chip">Vous êtes ici</span> : <Icon name="arrow-right" size={16} />}
-                  </button>
-                );
-              })}
-              <button
-                className="map-elevator-panel__floor"
-                disabled={level === 0}
-                autoFocus={level !== 0}
-                onClick={() => go({ name: 'hall', spawn: 'elevator' })}
-              >
-                <span className="map-elevator-panel__num">H</span>
-                <span className="map-elevator-panel__body">
-                  <strong>Hall d'entrée</strong>
-                  <span>Accueil et horloge du musée</span>
-                </span>
-                {level === 0 ? <span className="chip">Vous êtes ici</span> : <Icon name="arrow-down" size={16} />}
-              </button>
-            </div>
-            <button className="btn btn--ghost" onClick={() => setElevatorOpen(false)}>
-              Rester ici
-            </button>
-          </div>
-        </div>
-      )}
+      {elevatorOpen && <ElevatorPanel level={level} onClose={() => setElevatorOpen(false)} />}
 
       {cardOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Carte de Popo" onClick={() => setCardOpen(false)}>
@@ -686,6 +637,115 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
           onCancel={() => setPuzzleRoom(null)}
         />
       )}
+    </div>
+  );
+}
+
+/* ---------- Selecteur d'etage : souris, fleches ou ZS, Entree, raccourcis H/1/2/3 ---------- */
+function ElevatorPanel({ level, onClose }: { level: Level; onClose: () => void }) {
+  const { go, doorStatus } = useMuseum();
+  const options = useMemo(
+    () => [
+      ...[...FLOORS].reverse().map((f) => {
+        const done = roomsOfFloor(f.id as FloorId).filter((r) => ['visited', 'anomaly'].includes(doorStatus(r.id))).length;
+        return { level: f.id as Level, key: String(f.id), title: f.title, detail: `${f.period} · ${done}/5 salles` };
+      }),
+      { level: 0 as Level, key: 'H', title: "Hall d'entrée", detail: 'Accueil et horloge du musée' },
+    ],
+    [doorStatus],
+  );
+  const firstTarget = options.findIndex((o) => o.level === (level === 0 ? 1 : level === 1 ? 0 : level - 1));
+  const [sel, setSel] = useState(Math.max(0, firstTarget));
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const travel = useCallback(
+    (target: Level) => {
+      if (target === level) return;
+      if (target === 0) go({ name: 'hall', spawn: 'elevator' });
+      else go({ name: 'corridor', floor: target as FloorId, spawn: 'elevator' });
+    },
+    [go, level],
+  );
+
+  useEffect(() => {
+    refs.current[sel]?.focus({ preventScroll: true });
+  }, [sel]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (e.repeat && (k === 'enter' || k === ' ')) return;
+      const move = (delta: number) => {
+        e.preventDefault();
+        setSel((i) => {
+          let n = i;
+          for (let step = 0; step < options.length; step++) {
+            n = (n + delta + options.length) % options.length;
+            if (options[n].level !== level) return n;
+          }
+          return i;
+        });
+      };
+      if (k === 'escape') {
+        e.preventDefault();
+        onClose();
+      } else if (k === 'arrowup' || k === 'z' || k === 'w') move(-1);
+      else if (k === 'arrowdown' || k === 's') move(1);
+      else if (k === 'enter' || k === ' ') {
+        e.preventDefault();
+        travel(options[sel].level);
+      } else {
+        const shortcut = options.find((o) => o.key.toLowerCase() === k || (k === '0' && o.level === 0));
+        if (shortcut && shortcut.level !== level) {
+          e.preventDefault();
+          travel(shortcut.level);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [options, sel, level, onClose, travel]);
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="elevator-title" onClick={onClose}>
+      <div className="map-elevator-panel panel" onClick={(e) => e.stopPropagation()}>
+        <header>
+          <span className="eyebrow">Ascenseur</span>
+          <h2 id="elevator-title">Choisir un étage</h2>
+          <p className="map-elevator-panel__hint">
+            <kbd>↑</kbd> <kbd>↓</kbd> pour choisir, <kbd>Entrée</kbd> pour y aller, ou tapez <kbd>H</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>.
+          </p>
+        </header>
+        <div className="map-elevator-panel__list" role="listbox" aria-label="Étages">
+          {options.map((o, i) => {
+            const here = o.level === level;
+            return (
+              <button
+                key={o.key}
+                ref={(el) => {
+                  refs.current[i] = el;
+                }}
+                role="option"
+                aria-selected={i === sel}
+                className={`map-elevator-panel__floor ${i === sel ? 'is-selected' : ''}`}
+                disabled={here}
+                onMouseEnter={() => !here && setSel(i)}
+                onClick={() => travel(o.level)}
+              >
+                <span className="map-elevator-panel__num">{o.key}</span>
+                <span className="map-elevator-panel__body">
+                  <strong>{o.title}</strong>
+                  <span>{o.detail}</span>
+                </span>
+                {here ? <span className="chip">Vous êtes ici</span> : <Icon name={o.level === 0 ? 'arrow-down' : 'arrow-right'} size={16} />}
+              </button>
+            );
+          })}
+        </div>
+        <button className="btn btn--ghost" onClick={onClose}>
+          Rester ici <kbd className="map-elevator-panel__esc">Échap</kbd>
+        </button>
+      </div>
     </div>
   );
 }
