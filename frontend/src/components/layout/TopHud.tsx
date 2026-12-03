@@ -42,7 +42,6 @@ export function TopHud() {
     }
   };
   const audioOn = track !== 'none' && !muted;
-  const canExplore = view.name === 'corridor' || view.name === 'hall';
 
   return (
     <header className={`hud ${ui.glitched ? 'hud--glitched' : ''}`}>
@@ -80,17 +79,6 @@ export function TopHud() {
         <span className="hud__progress chip mono" title="Portes visitées">
           <Icon name="door" size={14} /> {visitor.visitedDoors.length}/{TOTAL_DOORS}
         </span>
-        {canExplore && (
-          <button
-            className={`btn btn--icon ${ui.freeExplore ? 'btn--holo' : 'btn--ghost'}`}
-            onClick={() => toggle('freeExplore')}
-            aria-pressed={ui.freeExplore}
-            title="Mode Exploration Libre : pilotez Popo sur la page"
-            aria-label="Mode Exploration Libre"
-          >
-            <Icon name="gamepad" />
-          </button>
-        )}
         <button className="btn btn--icon btn--ghost" onClick={() => toggle('mapOpen', true)} aria-label="Ouvrir la carte" title="Carte du musée">
           <Icon name="map" />
         </button>

@@ -4,12 +4,10 @@ import { OnboardingScreen } from './components/brandak/OnboardingScreen';
 import { IntroScene } from './components/visual-novel/IntroScene';
 import { DialogueBox } from './components/visual-novel/DialogueBox';
 import { TopHud } from './components/layout/TopHud';
-import { EntranceHall } from './components/layout/EntranceHall';
-import { MuseumCorridor } from './components/layout/MuseumCorridor';
+import { MuseumMap } from './components/map/MuseumMap';
 import { MiniMapModal } from './components/layout/MiniMapModal';
 import { NotebookModal } from './components/layout/NotebookModal';
 import { RoomView } from './components/doors/RoomView';
-import { PenguinDomGame } from './components/games/PenguinDomGame';
 import { Icon } from './components/common/Icon';
 import { GUIDE_NAME, LOW_LUCIDITY_LINE } from './data/dialoguesData';
 import './components/games/games.css';
@@ -20,8 +18,7 @@ import './components/games/games.css';
    ===================================================================== */
 
 function MuseumApp() {
-  const { visitor, ui, completeOnboarding, toggle, hush, say, dismissToast } = useMuseum();
-  const mainRef = useRef<HTMLElement>(null);
+  const { visitor, ui, completeOnboarding, hush, say, dismissToast } = useMuseum();
   const warnedLow = useRef(false);
 
   /* Les souvenirs s'effacent : la page se desature quand la lucidite baisse */
@@ -44,7 +41,7 @@ function MuseumApp() {
   }
 
   const view = ui.view;
-  const showGuide = ui.guide && view.name !== 'intro' && !ui.freeExplore;
+  const showGuide = ui.guide && view.name !== 'intro';
 
   return (
     <div className={`app-shell ${ui.glitched ? 'is-glitched' : ''}`}>
@@ -52,18 +49,14 @@ function MuseumApp() {
         Aller au contenu
       </a>
       <TopHud />
-      <main id="main" ref={mainRef} className="app-main dom-game-host">
+      <main id="main" className="app-main dom-game-host">
         {view.name === 'intro' && <IntroScene />}
-        {view.name === 'hall' && <EntranceHall />}
-        {view.name === 'corridor' && <MuseumCorridor floor={view.floor} key={view.floor} />}
+        {view.name === 'hall' && <MuseumMap level={0} spawn={view.spawn} key="hall" />}
+        {view.name === 'corridor' && <MuseumMap level={view.floor} spawn={view.spawn} key={`floor-${view.floor}`} />}
         {view.name === 'room' && <RoomView roomId={view.roomId} key={view.roomId} />}
       </main>
 
       {lucidity < 60 && <div className="memory-fade" style={fadeStyle} aria-hidden="true" />}
-
-      {ui.freeExplore && (view.name === 'corridor' || view.name === 'hall') && (
-        <PenguinDomGame containerRef={mainRef} onExit={() => toggle('freeExplore', false)} />
-      )}
 
       {showGuide && ui.guide && (
         <DialogueBox
