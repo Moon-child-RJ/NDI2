@@ -509,7 +509,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
           >
             <span className="map-card-frame__card">
               <strong>Popo</strong>
-              <em>Guide 2046</em>
+              <em>Pingouin conservateur</em>
               <span className="map-card-frame__portrait">
                 <PenguinGuide config={visitor.penguin} expression="proud" size={92} idPrefix="frame-popo-" title="Popo" />
               </span>
