@@ -4,6 +4,7 @@ import { FLOORS, getFloor, roomsOfFloor } from '../../data/roomsData';
 import { CORRIDOR_HINT, HALL_LINES } from '../../data/dialoguesData';
 import { PenguinGuide } from '../visual-novel/PenguinGuide';
 import { DoorLockPuzzle } from '../doors/DoorLockPuzzle';
+import { PopoProfileCard } from '../brandak/PopoProfileCard';
 import { Icon } from '../common/Icon';
 import {
   cameraX,
@@ -52,6 +53,7 @@ interface Layout {
   pedestals: Pedestal[];
   paintings: Painting[];
   clockX?: number;
+  cardX?: number;
 }
 
 const PEDESTAL_HALF = { hx: 46, hy: 20 };
@@ -61,6 +63,7 @@ const HALL_LAYOUT: Layout = {
   elevatorX: 1000,
   doors: [],
   clockX: 540,
+  cardX: 1440,
   pedestals: [
     { x: 250, y: 650, kind: 'figure' },
     { x: 700, y: 590, kind: 'bust' },
@@ -69,7 +72,6 @@ const HALL_LAYOUT: Layout = {
   ],
   paintings: [
     { x: 220, w: 210, h: 150, top: 170, art: 1 },
-    { x: 1440, w: 170, h: 220, top: 150, art: 3 },
     { x: 1760, w: 220, h: 150, top: 170, art: 5 },
   ],
 };
@@ -197,6 +199,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
   const hotspots: Hotspot[] = useMemo(() => {
     const list: Hotspot[] = [{ id: 'elevator', x: layout.elevatorX, y: DOOR_Y, rangeX: 95, rangeY: 46 }];
     rooms.forEach((r, i) => list.push({ id: `door-${r.id}`, x: layout.doors[i], y: DOOR_Y, rangeX: 80, rangeY: 46 }));
+    if (layout.cardX) list.push({ id: 'card', x: layout.cardX, y: DOOR_Y, rangeX: 90, rangeY: 50 });
     if (layout.clockX) list.push({ id: 'clock', x: layout.clockX, y: DOOR_Y, rangeX: 90, rangeY: 50 });
     return list;
   }, [layout, rooms]);
@@ -215,6 +218,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
   const [viewport, setViewport] = useState({ w: 1280, h: 660 });
   const [puzzleRoom, setPuzzleRoom] = useState<Room | null>(null);
   const [elevatorOpen, setElevatorOpen] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [impossible, setImpossible] = useState(false);
 
@@ -225,7 +229,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
   const target = useRef<{ point: Vec; interact?: string } | null>(null);
   const stuckFrames = useRef(0);
 
-  const paused = !!puzzleRoom || elevatorOpen || ui.mapOpen || ui.notebookOpen || ui.customizerOpen;
+  const paused = !!puzzleRoom || elevatorOpen || cardOpen || ui.mapOpen || ui.notebookOpen || ui.customizerOpen;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -274,6 +278,10 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
     (id: string) => {
       if (id === 'elevator') {
         setElevatorOpen(true);
+        return;
+      }
+      if (id === 'card') {
+        setCardOpen(true);
         return;
       }
       if (id === 'clock') {
@@ -423,6 +431,7 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
   const promptLabel = (() => {
     if (!near) return null;
     if (near.id === 'elevator') return "Prendre l'ascenseur";
+    if (near.id === 'card') return 'Voir la carte de Popo';
     if (near.id === 'clock') return impossible ? "Signaler l'horloge" : "Observer l'horloge";
     const room = rooms.find((r) => `door-${r.id}` === near.id);
     if (!room) return null;
@@ -485,6 +494,23 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
             aria-label={`Horloge du hall : ${dateLabel}`}
           >
             <HallClock now={now} impossible={impossible} dateLabel={dateLabel} />
+          </button>
+        )}
+
+        {level === 0 && layout.cardX && (
+          <button
+            className={`map-hotspot map-card-frame ${near?.id === 'card' ? 'is-near' : ''}`}
+            style={{ left: layout.cardX }}
+            onClick={() => walkTo('card')}
+            aria-label="Carte de présentation de Popo"
+          >
+            <span className="map-card-frame__card">
+              <strong>Popo</strong>
+              <em>Guide 2046</em>
+              <span className="map-card-frame__portrait">
+                <PenguinGuide config={visitor.penguin} expression="proud" size={92} idPrefix="frame-popo-" title="Popo" />
+              </span>
+            </span>
           </button>
         )}
 
@@ -631,6 +657,17 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
             <button className="btn btn--ghost" onClick={() => setElevatorOpen(false)}>
               Rester ici
             </button>
+          </div>
+        </div>
+      )}
+
+      {cardOpen && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Carte de Popo" onClick={() => setCardOpen(false)}>
+          <div className="map-card-modal" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && setCardOpen(false)}>
+            <button className="btn btn--icon btn--ghost map-card-modal__close" onClick={() => setCardOpen(false)} aria-label="Fermer" autoFocus>
+              <Icon name="close" size={16} />
+            </button>
+            <PopoProfileCard penguin={visitor.penguin} />
           </div>
         </div>
       )}
