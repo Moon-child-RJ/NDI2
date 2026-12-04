@@ -52,8 +52,8 @@ function MuseumApp() {
       <TopHud />
       <main id="main" className="app-main dom-game-host">
         {view.name === 'intro' && <IntroScene />}
-        {view.name === 'hall' && <MuseumMap level={0} spawn={view.spawn} key="hall" />}
-        {view.name === 'corridor' && <MuseumMap level={view.floor} spawn={view.spawn} key={`floor-${view.floor}`} />}
+        {view.name === 'hall' && <MuseumMap level={0} spawn={view.spawn} key={`hall-${ui.viewSeq}`} />}
+        {view.name === 'corridor' && <MuseumMap level={view.floor} spawn={view.spawn} key={`floor-${view.floor}-${ui.viewSeq}`} />}
         {view.name === 'room' && <RoomView roomId={view.roomId} key={view.roomId} />}
       </main>
 

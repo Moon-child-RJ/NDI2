@@ -51,7 +51,7 @@ export function MiniMapModal() {
               className={`minimap__floor minimap__floor--${floor.id} ${currentFloor === floor.id ? 'is-current' : ''}`}
               aria-label={`Étage ${floor.id}`}
             >
-              <button className="minimap__floor-label" onClick={() => go({ name: 'corridor', floor: floor.id as FloorId })}>
+              <button className="minimap__floor-label" onClick={() => go({ name: 'corridor', floor: floor.id as FloorId, spawn: 'elevator' })}>
                 <span className="minimap__floor-num mono">É{floor.id}</span>
                 <span>
                   <strong>{floor.title}</strong>
@@ -65,11 +65,8 @@ export function MiniMapModal() {
                     <button
                       key={room.id}
                       className={`minimap__door is-${status} ${currentRoom === room.id ? 'is-here' : ''}`}
-                      onClick={() =>
-                        status === 'locked'
-                          ? go({ name: 'corridor', floor: room.floor })
-                          : go({ name: 'room', roomId: room.id })
-                      }
+                      // Popo est ramene directement devant la porte choisie
+                      onClick={() => go({ name: 'corridor', floor: room.floor, spawn: `door-${room.id}` })}
                       title={`${room.title} (${LEGEND.find((l) => l.status === status)?.label})`}
                       aria-label={`Porte ${room.position}, ${room.title}, ${LEGEND.find((l) => l.status === status)?.label}`}
                     >
