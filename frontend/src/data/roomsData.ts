@@ -285,7 +285,6 @@ const DRAFTS: RoomDraft[] = [
       },
     ],
     guideLine: 'Oh, cette salle vibre... Les basses fréquences me font un drôle d’effet. Restez près de moi.',
-    challenge: 'Défi CESI Saint-Nazaire : Bug dans la matrice',
   },
 
   /* ------------------------- ETAGE 3 ------------------------- */
