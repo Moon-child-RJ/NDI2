@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMuseum } from '../../state/MuseumContext';
-import { FLOORS, roomsOfFloor } from '../../data/roomsData';
+import { FLOORS, allRoomsVisited, roomsOfFloor } from '../../data/roomsData';
 import { Icon } from '../common/Icon';
 import type { DoorStatus, FloorId } from '../../types/museum';
 import './layout.css';
@@ -18,7 +18,8 @@ const LEGEND: { status: DoorStatus; label: string }[] = [
 ];
 
 export function MiniMapModal() {
-  const { ui, toggle, go, doorStatus } = useMuseum();
+  const { ui, toggle, go, doorStatus, visitor } = useMuseum();
+  const roofOpen = allRoomsVisited(visitor.visitedDoors);
   const close = () => toggle('mapOpen', false);
   const currentFloor =
     ui.view.name === 'corridor' ? ui.view.floor : ui.view.name === 'room' ? Math.ceil(ui.view.roomId / 5) : 0;
@@ -44,14 +45,21 @@ export function MiniMapModal() {
         </header>
 
         <div className="minimap__building">
-          <div className="minimap__roof" aria-hidden="true" />
+          <button
+            className={`minimap__roof ${roofOpen ? 'is-open' : ''} ${ui.view.name === 'rooftop' ? 'is-current' : ''}`}
+            onClick={() => roofOpen && go({ name: 'rooftop' })}
+            disabled={!roofOpen}
+            aria-label={roofOpen ? 'Toit-terrasse : la fête des pingouins' : 'Toit-terrasse fermé : visitez les 15 salles'}
+          >
+            <span>{roofOpen ? 'Toit-terrasse' : 'Toit fermé'}</span>
+          </button>
           {[...FLOORS].reverse().map((floor) => (
             <section
               key={floor.id}
               className={`minimap__floor minimap__floor--${floor.id} ${currentFloor === floor.id ? 'is-current' : ''}`}
               aria-label={`Étage ${floor.id}`}
             >
-              <button className="minimap__floor-label" onClick={() => go({ name: 'corridor', floor: floor.id as FloorId })}>
+              <button className="minimap__floor-label" onClick={() => go({ name: 'corridor', floor: floor.id as FloorId, spawn: 'elevator' })}>
                 <span className="minimap__floor-num mono">É{floor.id}</span>
                 <span>
                   <strong>{floor.title}</strong>
@@ -65,11 +73,8 @@ export function MiniMapModal() {
                     <button
                       key={room.id}
                       className={`minimap__door is-${status} ${currentRoom === room.id ? 'is-here' : ''}`}
-                      onClick={() =>
-                        status === 'locked'
-                          ? go({ name: 'corridor', floor: room.floor })
-                          : go({ name: 'room', roomId: room.id })
-                      }
+                      // Popo est ramene directement devant la porte choisie
+                      onClick={() => go({ name: 'corridor', floor: room.floor, spawn: `door-${room.id}` })}
                       title={`${room.title} (${LEGEND.find((l) => l.status === status)?.label})`}
                       aria-label={`Porte ${room.position}, ${room.title}, ${LEGEND.find((l) => l.status === status)?.label}`}
                     >

@@ -56,6 +56,8 @@ export interface Toast {
 
 interface UiState {
   view: View;
+  /** Incremente a chaque deplacement : remonte la scene meme sur le meme etage */
+  viewSeq: number;
   mapOpen: boolean;
   notebookOpen: boolean;
   customizerOpen: boolean;
@@ -105,7 +107,7 @@ function reducer(state: State, action: Action): State {
     case 'set-penguin':
       return { ...state, visitor: { ...visitor, penguin: action.config } };
     case 'go':
-      return { ...state, ui: { ...ui, view: action.view, mapOpen: false } };
+      return { ...state, ui: { ...ui, view: action.view, viewSeq: ui.viewSeq + 1, mapOpen: false } };
     case 'unlock':
       return { ...state, visitor: { ...visitor, unlockedDoors: addUnique(visitor.unlockedDoors, action.doorId) } };
     case 'visit': {
@@ -178,6 +180,7 @@ function initState(fresh = false): State {
     visitor,
     ui: {
       view,
+      viewSeq: 0,
       mapOpen: false,
       notebookOpen: false,
       customizerOpen: false,

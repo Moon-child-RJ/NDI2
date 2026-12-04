@@ -9,6 +9,8 @@ import { CuratorRoomView } from './CuratorRoomView';
 import { LaserMazeGame } from '../games/LaserMazeGame';
 import { ChronoSensorTwin } from '../iot/ChronoSensorTwin';
 import { Icon } from '../common/Icon';
+import { RoomGallery } from '../rooms/RoomGallery';
+import { GALLERIES } from '../../data/galleryData';
 import './doors.css';
 
 /* Coquille commune des salles : navigation, visite, ligne du guide. */
@@ -33,7 +35,16 @@ export function RoomView({ roomId }: { roomId: number }) {
   return (
     <div className={`view room room--${room.kind} fade-in`} key={room.id}>
       <div className="room-shell__bar">
-        <button className="btn btn--ghost" onClick={() => go({ name: 'corridor', floor: room.floor, spawn: `door-${room.id}` })}>
+        <button
+          className="btn btn--ghost"
+          onClick={() =>
+            go({
+              name: 'corridor',
+              floor: room.floor,
+              spawn: `door-${room.id}`,
+            })
+          }
+        >
           <Icon name="arrow-left" size={16} /> Retour à la galerie de l'étage {room.floor}
         </button>
         {room.challenge && <span className="chip room-shell__challenge">{room.challenge}</span>}
@@ -44,41 +55,47 @@ export function RoomView({ roomId }: { roomId: number }) {
         )}
       </div>
 
-      {room.kind === 'info' && <InfoRoomView room={room} />}
-      {room.kind === 'animation' && <AnimationRoomView room={room} />}
-      {room.kind === 'rave' && <RaveBugRoomView room={room} />}
-      {room.kind === 'dom-game' && <DomGameRoomView room={room} />}
-      {room.kind === 'curator' && <CuratorRoomView room={room} />}
-      {room.kind === 'maze' && (
-        <article>
-          <header className="cartel cartel--inline">
-            <span className="cartel__year mono">{room.year}</span>
-            <h1 className="cartel__title">{room.title}</h1>
-            <p className="cartel__subtitle">{room.subtitle}</p>
-            <p className="cartel__summary">{room.summary}</p>
-          </header>
-          <LaserMazeGame />
-        </article>
+      {GALLERIES[room.id] && (
+        <RoomGallery room={room} onOpenInstallation={() => document.getElementById('room-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
       )}
-      {room.kind === 'iot' && (
-        <article>
-          <header className="cartel cartel--inline">
-            <span className="cartel__year mono">{room.year}</span>
-            <h1 className="cartel__title">{room.title}</h1>
-            <p className="cartel__subtitle">{room.subtitle}</p>
-            <p className="cartel__summary">{room.summary}</p>
-          </header>
-          <ChronoSensorTwin />
-          <div className="info-room__sections">
-            {room.sections.map((s) => (
-              <section key={s.heading} className="info-room__section">
-                <h2>{s.heading}</h2>
-                <p>{s.body}</p>
-              </section>
-            ))}
-          </div>
-        </article>
-      )}
+
+      <div id="room-details" className="room-details">
+        {room.kind === 'info' && <InfoRoomView room={room} />}
+        {room.kind === 'animation' && <AnimationRoomView room={room} />}
+        {room.kind === 'rave' && <RaveBugRoomView room={room} />}
+        {room.kind === 'dom-game' && <DomGameRoomView room={room} />}
+        {room.kind === 'curator' && <CuratorRoomView room={room} />}
+        {room.kind === 'maze' && (
+          <article>
+            <header className="cartel cartel--inline">
+              <span className="cartel__year mono">{room.year}</span>
+              <h1 className="cartel__title">{room.title}</h1>
+              <p className="cartel__subtitle">{room.subtitle}</p>
+              <p className="cartel__summary">{room.summary}</p>
+            </header>
+            <LaserMazeGame />
+          </article>
+        )}
+        {room.kind === 'iot' && (
+          <article>
+            <header className="cartel cartel--inline">
+              <span className="cartel__year mono">{room.year}</span>
+              <h1 className="cartel__title">{room.title}</h1>
+              <p className="cartel__subtitle">{room.subtitle}</p>
+              <p className="cartel__summary">{room.summary}</p>
+            </header>
+            <ChronoSensorTwin />
+            <div className="info-room__sections">
+              {room.sections.map((s) => (
+                <section key={s.heading} className="info-room__section">
+                  <h2>{s.heading}</h2>
+                  <p>{s.body}</p>
+                </section>
+              ))}
+            </div>
+          </article>
+        )}
+      </div>
     </div>
   );
 }

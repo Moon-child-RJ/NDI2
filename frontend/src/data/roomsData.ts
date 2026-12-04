@@ -409,6 +409,9 @@ export const IOT_ROOM_ID = 5;
 export const MAZE_ROOM_ID = 8;
 export const CURATOR_ROOM_ID = 15;
 
+/** Bonus : le toit-terrasse s'ouvre quand toutes les salles ont ete visitees */
+export const allRoomsVisited = (visited: number[]): boolean => ROOMS.every((r) => visited.includes(r.id));
+
 export const getRoom = (id: number): Room | undefined => ROOMS.find((r) => r.id === id);
 export const roomsOfFloor = (floor: FloorId): Room[] => ROOMS.filter((r) => r.floor === floor);
 export const getFloor = (id: FloorId): Floor => FLOORS.find((f) => f.id === id) ?? FLOORS[0];

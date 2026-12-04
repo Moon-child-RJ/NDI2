@@ -115,6 +115,10 @@ const KEYMAP: Record<Mode, Record<string, { player: PlayerId; dir?: Vec; shoot?:
   },
 };
 
+/** Un fantome n'est rejoue que si son trajet est exploitable. */
+const validGhost = (g: LaserGhost | null): g is LaserGhost =>
+  !!g && Array.isArray(g.ghostPath) && g.ghostPath.length > 1 && g.ghostPath.every((pt) => Array.isArray(pt) && pt.length === 2);
+
 const P2_PENGUIN: PenguinConfig = { plumage: '#5b2a86', belly: '#f3ecdd', headwear: 'cap2006', accessory: 'holobadge' };
 
 export function LaserMazeGame() {
@@ -127,6 +131,7 @@ export function LaserMazeGame() {
   const ghostRef = useRef<LaserGhost | null>(null);
 
   const [phase, setPhase] = useState<Phase>('ready');
+  const [gameId, setGameId] = useState(0);
   const [mode, setMode] = useState<Mode>('solo');
   const [showGhost, setShowGhost] = useState(true);
   const [ghost, setGhost] = useState<LaserGhost | null>(null);
@@ -420,7 +425,7 @@ export function LaserMazeGame() {
 
     // fantome holographique du recordman
     const ghostData = ghostRef.current;
-    if (ghostData && s.mode === 'solo') {
+    if (ghostData && s.mode === 'solo' && validGhost(ghostData)) {
       const idx = Math.min(ghostData.ghostPath.length - 1, Math.floor(t / RULES.ghostSampleSeconds));
       const [gx, gy] = ghostData.ghostPath[idx];
       g.save();
@@ -588,7 +593,7 @@ export function LaserMazeGame() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [phase, draw, handleEvents]);
+  }, [phase, gameId, draw, handleEvents]);
 
   useEffect(() => {
     if (phase !== 'playing') return;
@@ -648,17 +653,25 @@ export function LaserMazeGame() {
 
   const start = (m: Mode) => {
     mazeSounds.unlock();
+    // remise a zero complete : nouvelle partie, entrees, effets et interface
     stateRef.current = createLaserMaze(m);
     staticLayer.current = null;
-    ghostRef.current = m === 'solo' && showGhost ? ghost : null;
+    ghostRef.current = m === 'solo' && showGhost && validGhost(ghost) ? ghost : null;
     held.current = { 1: [], 2: [] };
+    padDir.current = null;
+    setHud({ timeLeft: RULES.timeLimit, p1: 0, p2: 0, inv1: false, inv2: false, boost1: false, boost2: false, reveal: false, seq: 0 });
+    setToast(null);
+    setFlash(null);
     setMode(m);
     setResult(null);
     setSaved(null);
+    setSaving(false);
+    setGameId((n) => n + 1);
     setPhase('playing');
     hush();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     canvasRef.current?.focus({ preventScroll: true });
-    canvasRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    canvasRef.current?.scrollIntoView({ block: 'nearest' });
     // acces de test en developpement uniquement
     if (import.meta.env.DEV) (window as unknown as { __laserMaze?: unknown }).__laserMaze = stateRef;
   };
@@ -862,41 +875,62 @@ export function LaserMazeGame() {
           )}
         </section>
 
-        <section className="lmaze__panel panel" aria-labelledby="lmaze-legend">
-          <h3 id="lmaze-legend">Les sas temporels</h3>
+        <section className="lmaze__panel lmaze__rules panel" aria-labelledby="lmaze-rules">
+          <h3 id="lmaze-rules">Comment jouer</h3>
+          <ol className="lmaze__steps">
+            <li>
+              <strong>Objectif :</strong> amenez votre pingouin jusqu'au <span className="lmaze__tag is-cyan">terminal central</span> (le cercle
+              cyan) avant la fin des <strong>2 minutes</strong>.
+            </li>
+            <li>
+              <strong>Bouger :</strong> <kbd>flèches</kbd> ou <kbd>ZQSD</kbd>. <strong>Tirer :</strong> <kbd>Espace</kbd> ou un clic, le laser part
+              dans la direction du regard.
+            </li>
+            <li>
+              <strong>Score final</strong> = vos points + chaque seconde restante × 10. Arriver vite rapporte plus que tout ramasser.
+            </li>
+          </ol>
+
+          <h3>Ce qui rapporte</h3>
           <ul className="lmaze__legend">
             <li>
-              <i className="is-cyan" /> <strong>Cyan</strong> : +150 et accélération 3 s
+              <i className="is-fragment" /> Fragment de mémoire doré : <b>+100</b>
             </li>
             <li>
-              <i className="is-red" /> <strong>Rouge</strong> : commandes inversées 5 s
+              <i className="is-cyan" /> Sas cyan : <b>+150</b> et vitesse augmentée 3 s
             </li>
             <li>
-              <i className="is-violet" /> <strong>Violet</strong> : saut vers un autre sas violet
+              <i className="is-cracked" /> Grille fissurée : 2 tirs pour ouvrir un raccourci, <b>+20</b>
             </li>
             <li>
-              <i className="is-gold" /> <strong>Doré</strong> : Cyan, Rouge puis Doré révèle tout, +500
-            </li>
-            <li>
-              <i className="is-scrambled" /> <strong>Brouillé</strong> : effet caché
+              <i className="is-bot" /> Drone touché par votre laser : immobilisé 2 s, <b>+30</b>
             </li>
           </ul>
-          <h3>Murs et menaces</h3>
+
+          <h3>Ce qui piège</h3>
           <ul className="lmaze__legend">
             <li>
-              <i className="is-cracked" /> Grille instable : 2 tirs pour ouvrir un raccourci
+              <i className="is-red" /> Sas rouge : haut et bas, gauche et droite inversés pendant 5 s
             </li>
             <li>
-              <i className="is-armored" /> Marbre renforcé : renvoie le laser, -3 s
+              <i className="is-violet" /> Sas violet : téléportation vers un autre sas violet
             </li>
             <li>
-              <i className="is-bot" /> Drone : tire toutes les 2 s, -50 si touché
+              <i className="is-scrambled" /> Sas gris « ? » : effet caché jusqu'au passage
             </li>
             <li>
-              <i className="is-fragment" /> Fragment de mémoire : +100
+              <i className="is-bot" /> Tir de drone (point rouge) : <b>-50</b>
+            </li>
+            <li>
+              <i className="is-armored" /> Marbre à bordure dorée : renvoie le laser, <b>-3 s</b>
             </li>
           </ul>
-          <p className="lmaze__muted">Les sas changent toutes les 4 s et après chaque passage. Score = points + temps restant × 10.</p>
+
+          <p className="lmaze__tip">
+            <strong>Astuce :</strong> passez un sas <span className="lmaze__tag is-cyan">cyan</span>, puis un{' '}
+            <span className="lmaze__tag is-red">rouge</span>, puis un <span className="lmaze__tag is-gold">doré</span> : tous les sas deviennent
+            cyan pendant 10 s et vous gagnez <b>+500</b>. Les couleurs changent toutes les 4 s, la barre en haut à droite suit votre séquence.
+          </p>
         </section>
       </aside>
     </section>

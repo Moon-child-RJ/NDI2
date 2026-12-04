@@ -15,7 +15,7 @@ Pour éviter le « clic partout », chaque cartel de salle informative propose u
 
 | # | Localisation | Type | Comment la signaler |
 |---|---|---|---|
-| 1 | Étage 2, porte 5 : *Contre-cultures, Raves et Libertés Sonores* | Narrative et visuelle | Cliquer sur Popo en plein bug, au centre de la scène |
+| 1 | Étage 2, porte 5 : *Contre-cultures, Raves et Libertés Sonores* | Narrative et visuelle | Cliquer sur Popo en plein bug, au centre de la scène du sound system (sous la salle jouable) |
 | 2 | Étage 1, porte 2 : *Le Monde dans la Poche* (2007) | Visuelle (anachronisme) | Cliquer sur le visiteur qui porte un casque dans l'illustration |
 | 3 | Hall d'entrée (map) : horloge murale | Contradiction d'information | Cliquer sur l'horloge pendant qu'elle affiche la date impossible |
 | 4 | Étage 2, porte 4 : *La Tuile Solaire Perpétuelle* | Contradiction texte et titre | Lien « Signaler une incohérence sur ce cartel » |
