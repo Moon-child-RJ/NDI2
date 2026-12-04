@@ -51,8 +51,6 @@ export interface Room {
   scene?: AnimationScene;
   /** Courte phrase de Popo a l'entree de la salle */
   guideLine: string;
-  /** Mention du defi partenaire integre a la salle */
-  challenge?: string;
 }
 
 export interface Floor {
