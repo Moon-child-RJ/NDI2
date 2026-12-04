@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { audioEngine } from '../../services/audioEngine';
+import { ROOM_MUSIC } from '../../data/roomMusicData';
+import { RoomAmbience } from './RoomAmbience';
 import { useMuseum } from '../../state/MuseumContext';
 import { GALLERIES, type Exhibit } from '../../data/galleryData';
 import type { Room } from '../../types/museum';
@@ -46,7 +49,15 @@ interface Placed {
 }
 
 export function RoomGallery({ room, onOpenInstallation }: { room: Room; onOpenInstallation: () => void }) {
-  const { visitor, ui, go, notify, adjustLucidity } = useMuseum();
+  const { visitor, ui, go, notify, adjustLucidity, reportAnomaly } = useMuseum();
+  const isRave = room.kind === 'rave';
+
+  /* Musique propre a la salle (la salle Rave garde sa hard-tech) */
+  useEffect(() => {
+    if (isRave) return;
+    audioEngine.enterScene({ kind: 'room', id: room.id });
+    return () => audioEngine.leaveScene();
+  }, [isRave, room.id]);
   const gallery = GALLERIES[room.id];
   const [open, setOpen] = useState<Exhibit | null>(null);
   const [seen, setSeen] = useState<string[]>(() => readSeen(room.id));
@@ -90,7 +101,7 @@ export function RoomGallery({ room, onOpenInstallation }: { room: Room; onOpenIn
   );
 
   const paused = !!open || ui.mapOpen || ui.notebookOpen || ui.customizerOpen;
-  const w = useWalker({ width: WIDTH, bounds: BOUNDS, obstacles, hotspots, spawn: { x: EXIT_X + 70, y: DOOR_Y + 40 }, paused, onInteract: interact });
+  const w = useWalker({ width: WIDTH, bounds: BOUNDS, obstacles, hotspots, spawn: { x: EXIT_X + 70, y: DOOR_Y + 40 }, paused, onInteract: interact, autoStart: () => audioEngine.autoStartScene() });
 
   /* Oeuvres observees : progression de la salle */
   useEffect(() => {
@@ -220,9 +231,13 @@ export function RoomGallery({ room, onOpenInstallation }: { room: Room; onOpenIn
           </button>
         ))}
 
-        {/* Popo */}
+        <RoomAmbience decor={t.decor} accent={t.accent} width={WIDTH} />
+
+        {/* Popo (dans la salle Rave, cliquer sur Popo en plein bug signale l'anomalie 1) */}
         <div
-          className={`map-popo ${w.moving ? 'is-walking' : ''}`}
+          className={`map-popo ${w.moving ? 'is-walking' : ''} ${isRave ? 'is-clickable' : ''}`}
+          onClick={isRave ? () => reportAnomaly(1) : undefined}
+          title={isRave ? 'Popo ?' : undefined}
           style={{ left: w.pos.x, top: w.pos.y, zIndex: Math.round(w.pos.y) + 1, '--popo-scale': w.popoScale, '--popo-facing': w.facing } as CSSProperties}
         >
           <span className="map-popo__shadow" />
@@ -238,6 +253,11 @@ export function RoomGallery({ room, onOpenInstallation }: { room: Room; onOpenIn
           Étage {room.floor} · Salle {room.position} · {room.year}
         </span>
         <strong>{room.title}</strong>
+        {ROOM_MUSIC[room.id] && (
+          <span className="room-music">
+            <Icon name="sound" size={12} /> {ROOM_MUSIC[room.id].style}
+          </span>
+        )}
         <span className="room-progress">
           <span className="room-progress__bar">
             <span style={{ width: `${(seen.length / gallery.exhibits.length) * 100}%` }} />
