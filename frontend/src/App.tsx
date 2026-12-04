@@ -9,6 +9,8 @@ import { MuseumMap } from './components/map/MuseumMap';
 import { MiniMapModal } from './components/layout/MiniMapModal';
 import { NotebookModal } from './components/layout/NotebookModal';
 import { RoomView } from './components/doors/RoomView';
+import { RooftopParty } from './components/rooftop/RooftopParty';
+import { allRoomsVisited } from './data/roomsData';
 import { Icon } from './components/common/Icon';
 import { GUIDE_NAME, LOW_LUCIDITY_LINE } from './data/dialoguesData';
 import './components/games/games.css';
@@ -19,8 +21,16 @@ import './components/games/games.css';
    ===================================================================== */
 
 function MuseumApp() {
-  const { visitor, ui, completeOnboarding, hush, say, dismissToast } = useMuseum();
+  const { visitor, ui, completeOnboarding, hush, say, dismissToast, notify } = useMuseum();
   const warnedLow = useRef(false);
+
+  /* Bonus : la 15e salle visitee ouvre le toit-terrasse */
+  const roofOpen = allRoomsVisited(visitor.visitedDoors);
+  const roofWasOpen = useRef(roofOpen);
+  useEffect(() => {
+    if (roofOpen && !roofWasOpen.current) notify("Les 15 salles sont visitées : le toit-terrasse est ouvert. Prenez l'ascenseur, touche T.", 'success');
+    roofWasOpen.current = roofOpen;
+  }, [roofOpen, notify]);
 
   /* Les souvenirs s'effacent : la page se desature quand la lucidite baisse */
   const lucidity = visitor.memoryScore;
@@ -55,6 +65,7 @@ function MuseumApp() {
         {view.name === 'hall' && <MuseumMap level={0} spawn={view.spawn} key={`hall-${ui.viewSeq}`} />}
         {view.name === 'corridor' && <MuseumMap level={view.floor} spawn={view.spawn} key={`floor-${view.floor}-${ui.viewSeq}`} />}
         {view.name === 'room' && <RoomView roomId={view.roomId} key={view.roomId} />}
+        {view.name === 'rooftop' && <RooftopParty key={`roof-${ui.viewSeq}`} />}
       </main>
 
       {lucidity < 60 && <div className="memory-fade" style={fadeStyle} aria-hidden="true" />}
