@@ -37,10 +37,10 @@ export function TopHud() {
       audioEngine.toggleMute();
       return;
     }
-    if (track === 'ambient' && !muted) audioEngine.silence();
+    if (track !== 'none' && !muted) audioEngine.silence();
     else {
       audioEngine.setMuted(false);
-      audioEngine.playAmbient();
+      audioEngine.playScene();
     }
   };
   const audioOn = track !== 'none' && !muted;

@@ -9,7 +9,12 @@
   align-items: flex-end;
   gap: var(--space-3);
   z-index: 60;
-  animation: rise-in var(--dur-med) var(--ease-out);
+  animation: dialogue-in var(--dur-med) var(--ease-out);
+}
+/* Entree de la boite : garde le centrage horizontal pendant l'animation */
+@keyframes dialogue-in {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 .dialogue__portrait {
   flex-shrink: 0;
@@ -207,3 +212,8 @@
   background: radial-gradient(ellipse at 50% 100%, rgba(255, 243, 207, 0.22), transparent 60%);
 }
 .intro__guide { position: relative; animation: float 5s ease-in-out infinite; }
+
+/* Discussion alternee : l'interlocuteur de Popo parle depuis la droite */
+.dialogue--right { flex-direction: row-reverse; }
+.dialogue--right .dialogue__speaker { color: var(--accent-holo); }
+.dialogue--right .dialogue__portrait svg { transform: scaleX(-1); }
