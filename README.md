@@ -35,7 +35,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 | **Mini-carte** | Plan en coupe des 3 étages, statut en temps réel de chaque porte (Verrouillée, Déverrouillée, Visitée, Anomalie détectée), téléportation. |
 | **Salles jouables** | Derrière chaque porte, une salle à thème (murs, sol, décor et couleur propres) où Popo circule librement. Chacune expose 4 œuvres liées aux inventions de son époque : 3 tableaux et 1 vitrine, soit 60 œuvres illustrées en SVG. `Entrée` devant une œuvre ouvre sa fiche (texte, année, « Le saviez-vous ? ») ; observer les 4 œuvres d'une salle ravive la lucidité. Une borne « Installation » descend vers le contenu interactif de la salle. |
 | **Salles variées** | Sous chaque salle jouable : 7 salles cartel + artefact SVG interactif, 3 scènes animées (interfaces 2006-2046, forêt urbaine jour et nuit, ascenseur spatial), 5 salles de défis. |
-| **Bonus : le toit-terrasse** | Une fois les 15 salles visitées, l'ascenseur (touche `T`) et le plan ouvrent le toit : grande fête de nuit au-dessus de la ville, avec 11 pingouins qui dansent sur de l'**afro house** synthétisée en direct (122 BPM). On discute avec chaque invité : la conversation alterne entre Popo (à gauche) et le pingouin (à droite) dans la barre du bas, `Entrée` pour la réplique suivante. La cabine du DJ lance le show lumière. |
+| **Bonus : le toit-terrasse** | Une fois les 15 salles visitées, l'ascenseur (touche `T`) et le plan ouvrent le toit : grande fête de nuit au-dessus de la ville, avec 11 pingouins qui dansent sur **Bongololo** (afro house), joué en boucle depuis `frontend/public/audio/bongololo.mp3`. On discute avec chaque invité : la conversation alterne entre Popo (à gauche) et le pingouin (à droite) dans la barre du bas, `Entrée` pour la réplique suivante. La cabine du DJ lance le show lumière. |
 | **Accessibilité** | Navigation complète au clavier, rôles ARIA, `prefers-reduced-motion` respecté, contrastes élevés, tableau de données pour le graphique IoT, commandes tactiles pour les mini-jeux. |
 | **Résilience** | Si l'API est injoignable, le musée reste jouable : progression en localStorage, classement local, télémétrie simulée côté client. Un badge « Hors ligne » le signale dans le HUD. |
 
@@ -83,6 +83,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
   - **Violet** (saut quantique) : téléportation vers un autre sas violet ;
   - **Doré** (séquence secrète) : franchir Cyan, puis Rouge, puis Doré rend tous les sas visibles et positifs pendant 10 s (+500 points). La progression s'affiche dans le HUD.
 - **Laser** (`Espace` ou clic) : les **grilles instables** cèdent en 2 tirs et ouvrent un raccourci vers le terminal (+20). Le **marbre renforcé** (bordure dorée et rivets) renvoie le rayon et coûte 3 s au chronomètre.
+- **Rejouer à volonté** : en fin de partie, le bouton *Rejouer* prend le focus et `Entrée`, `Espace` ou `R` relancent une partie neuve, sans souris.
 - **Sons synthétisés** en Web Audio : tir, impacts, alarme d'inversion, téléportation, révélation, fragments, victoire.
 - **Score** = points collectés + (temps restant x 10), vérifié côté serveur. Le pseudo est pré-rempli avec celui choisi à l'entrée du musée, puis `POST /api/scores/lasergame`. Le **Top 10 des Conservateurs** (`GET /api/scores/lasergame`) s'affiche à côté du plateau.
 - **Bonus :**
@@ -171,7 +172,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 | Les effets de bug | `frontend/src/styles/glitch.css` | Animations `glitch-shake`, `glitch-slice`, ambiance `.rave-room`. |
 | La musique d'une salle | `frontend/src/data/roomMusicData.ts` | Un preset par salle : style, tempo, accords, basse, mélodie, nappe, batterie (motifs `x...`) et écho. |
 | Les discussions du toit | `RooftopParty.tsx` | `TALKS` : les répliques de Popo et de chaque invité. |
-| La musique | `frontend/src/services/audioEngine.ts` | Jazz : `JAZZ_BPM`, `JAZZ_PROGRESSION` (fondamentale et voicing de chaque mesure). Rave : `BPM`, `ACID_PATTERN`, `ACID_ACCENTS`, `ACID_SLIDES`. Rooftop : `AFRO_BPM`, `AFRO_CHORDS`, `AFRO_BASS_ROOTS`, `AFRO_CONGA`, `AFRO_KALIMBA`. |
+| La musique | `frontend/src/services/audioEngine.ts` | Jazz : `JAZZ_BPM`, `JAZZ_PROGRESSION` (fondamentale et voicing de chaque mesure). Rave : `BPM`, `ACID_PATTERN`, `ACID_ACCENTS`, `ACID_SLIDES`. Rooftop : `ROOFTOP_TRACK_URL` (remplacer le fichier dans `frontend/public/audio/` pour changer de morceau). |
 
 ---
 
