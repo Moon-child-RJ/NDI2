@@ -3,7 +3,7 @@ import type { Room } from '../../types/museum';
 import { useMuseum } from '../../state/MuseumContext';
 import { audioEngine } from '../../services/audioEngine';
 import { reportRaveAnomaly } from '../../services/api';
-import { GLITCH_LINES, RAVE_EXIT_APOLOGY, corruptText } from '../../data/dialoguesData';
+import { GLITCH_LINES, RAVE_EXIT_APOLOGY } from '../../data/dialoguesData';
 import { PenguinGuide } from '../visual-novel/PenguinGuide';
 import { Icon } from '../common/Icon';
 import '../../styles/glitch.css';
@@ -26,24 +26,18 @@ export function RaveBugRoomView({ room }: { room: Room }) {
 
   /* Entree / sortie de salle */
   useEffect(() => {
+    audioEngine.enterScene({ kind: 'rave' });
     audioEngine.playHardTech();
     setGlitched(true);
     void reportRaveAnomaly(visitor.id);
     const unsubscribe = audioEngine.subscribe(() => setTick((n) => n + 1));
 
-    let i = 0;
-    const speak = () => {
-      const line = GLITCH_LINES[i % GLITCH_LINES.length];
-      sayRef.current(i % 2 === 0 ? line : corruptText(line, 0.35), 'glitched');
-      i++;
-    };
-    speak();
-    const id = window.setInterval(speak, 4500);
+    // Une seule ligne corrompue a l'entree : le visiteur peut la fermer, elle ne revient plus en boucle
+    sayRef.current(GLITCH_LINES[0], 'glitched');
 
     return () => {
-      clearInterval(id);
       unsubscribe();
-      audioEngine.exitRave();
+      audioEngine.leaveScene();
       setGlitched(false);
       sayRef.current(RAVE_EXIT_APOLOGY, 'worried');
     };
