@@ -12,6 +12,17 @@ import './brandak.css';
    avec la tenue choisie par le visiteur. Exportable en PNG.
    ===================================================================== */
 
+/** Adresse publique du site : VITE_PUBLIC_URL, sinon l'origine si elle n'est pas locale, sinon le site de l'evenement. */
+const EVENT_URL = 'https://www.nuitdelinfo.com';
+function publicUrl(): string {
+  const configured = (import.meta.env.VITE_PUBLIC_URL as string | undefined)?.trim();
+  if (configured) return configured.replace(/\/$/, '');
+  if (typeof window === 'undefined') return EVENT_URL;
+  const { origin, hostname } = window.location;
+  const local = hostname === 'localhost' || hostname.endsWith('.localhost') || /^(127\.|10\.|192\.168\.|0\.0\.0\.0|\[::1\])/.test(hostname);
+  return local ? EVENT_URL : origin;
+}
+
 const W = 1080;
 const H = 1350;
 const CARD = { x: 110, y: 120, w: 860, h: 1110 };
@@ -20,8 +31,8 @@ export function PopoProfileCard({ penguin }: { penguin: PenguinConfig }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [exporting, setExporting] = useState(false);
   const appIcon = useDataUrl('/brand/app-icon-192.png');
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://boss-time.local';
-  const host = origin.replace(/^https?:\/\//, '');
+  const origin = publicUrl();
+  const host = origin.replace(/^https?:\/\/(www\.)?/, '');
 
   const exportPng = async () => {
     const node = svgRef.current;
@@ -89,12 +100,9 @@ export function PopoProfileCard({ penguin }: { penguin: PenguinConfig }) {
         <text x="174" y="244" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="92" fontWeight="800" letterSpacing="-3" fill="#ffffff">
           Popo
         </text>
-        <text x="178" y="300" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="30" fontWeight="500" fill="#ffffff" fillOpacity="0.7">
+        <rect x="174" y="404" width="296" height="50" rx="25" fill="#ffffff" />
+        <text x="322" y="438" textAnchor="middle" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="24" fontWeight="600" fill={BRAND_NAVY}>
           Pingouin conservateur
-        </text>
-        <rect x="174" y="404" width="190" height="50" rx="25" fill="#ffffff" />
-        <text x="269" y="438" textAnchor="middle" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="24" fontWeight="600" fill={BRAND_NAVY}>
-          Guide 2046
         </text>
 
         {/* QR code au style du pack */}

@@ -472,7 +472,7 @@
   cursor: pointer;
   transition: background var(--dur-fast), transform var(--dur-fast);
 }
-.map-elevator-panel__floor:hover:not(:disabled),
+.map-elevator-panel__floor.is-selected,
 .map-elevator-panel__floor:focus-visible { background: rgba(255, 255, 255, 0.12); transform: translateX(4px); }
 .map-elevator-panel__floor:disabled { cursor: default; opacity: 0.7; }
 .map-elevator-panel__num {
@@ -517,3 +517,21 @@
 .map-card-frame__portrait svg { margin-top: 6px; }
 .map-card-modal { position: relative; width: min(460px, 100%); }
 .map-card-modal__close { position: absolute; top: 0; right: 0; z-index: 1; }
+
+.map-elevator-panel__floor.is-selected { box-shadow: 0 0 0 2px var(--accent-holo); outline: none; }
+.map-elevator-panel__hint { margin: var(--space-2) 0 0; font-size: var(--fs-xs); color: var(--text-secondary); }
+.map-elevator-panel kbd,
+.map-elevator-panel__esc {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+}
+.map-elevator-panel__esc { margin-left: var(--space-2); }
