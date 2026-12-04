@@ -6,8 +6,7 @@ import { RoomSynth } from './roomSynth';
    - Ambiance musee : trio jazz swing (contrebasse, ride, balais, Rhodes).
    - Salle Rave : boucle Hard-Tech / Acid Techno synthetisee en direct
      (kick sature, charleston, clap, ligne de basse acide 303).
-   - Rooftop : afro house a 122 BPM (kick rond, shakers, congas,
-     accords mineurs pinces, basse profonde et kalimba).
+   - Rooftop : le morceau Bongololo (public/audio/bongololo.mp3) en boucle.
    ===================================================================== */
 
 type Track = 'none' | 'ambient' | 'hardtech' | 'afro' | 'room';
@@ -44,20 +43,8 @@ const JAZZ_PROGRESSION: JazzChord[] = [
 ];
 const midiToHz = (note: number) => 440 * Math.pow(2, (note - 69) / 12);
 
-// Afro house : 122 BPM, grille de 4 mesures en La mineur (notes MIDI).
-const AFRO_BPM = 122;
-const AFRO_CHORDS: number[][] = [
-  [57, 60, 64, 67, 71], // Am9
-  [53, 57, 60, 64, 67], // Fmaj9
-  [50, 53, 57, 60, 64], // Dm9
-  [52, 55, 59, 62, 67], // Em7
-];
-const AFRO_BASS_ROOTS = [33, 29, 26, 28];
-const AFRO_BASS_STEPS = new Set([3, 6, 10, 14]);
-const AFRO_STAB_STEPS = new Set([2, 7, 10, 15]);
-const AFRO_CONGA: Record<number, number> = { 3: 0, 6: 1, 7: 1, 11: 0, 13: 1, 14: 2 };
-const AFRO_KALIMBA = [69, 72, 74, 76, 79, 81];
-
+// Rooftop : morceau Bongololo joue en boucle (fichier dans public/audio).
+const ROOFTOP_TRACK_URL = '/audio/bongololo.mp3';
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -100,7 +87,7 @@ class AudioEngine {
   /** Style musical en cours dans une salle (affiche dans la scene) */
   get currentStyle(): string {
     if (this.track === 'room') return this.roomStyle;
-    if (this.track === 'afro') return 'Afro house · 122 BPM';
+    if (this.track === 'afro') return 'Bongololo · afro house';
     return '';
   }
   get isMuted(): boolean {
@@ -663,15 +650,13 @@ class AudioEngine {
 
   /* ---------------- Afro house (rooftop) ---------------- */
 
-  private afroTimer: number | null = null;
-  private afroNext = 0;
-  private afroStep = 0;
-  private afroBar = 0;
+  private afroAudio: HTMLAudioElement | null = null;
+  private afroSource: MediaElementAudioSourceNode | null = null;
 
   /**
-   * Boucle afro house synthetisee : kick quatre temps, charleston ouvert
-   * a contretemps, shakers en doubles croches, congas syncopees, accords
-   * mineurs pinces, basse profonde et motif de kalimba.
+   * Rooftop : le morceau Bongololo tourne en boucle. Il passe par le bus
+   * musique (volume, coupure et vumetre du HUD) et n'est jamais relance
+   * depuis le debut quand Popo marche : on reprend la ou il en etait.
    */
   playAfroHouse() {
     const ctx = this.ensureContext();
@@ -680,7 +665,11 @@ class AudioEngine {
       clearTimeout(this.resumeTimer);
       this.resumeTimer = null;
     }
-    if (this.track === 'afro') return;
+    if (this.track === 'afro') {
+      // deja en cours : on relance seulement si le navigateur l'avait bloque
+      if (this.afroAudio?.paused) void this.afroAudio.play().catch(() => undefined);
+      return;
+    }
     this.stopAmbient();
     this.stopHardTech();
     this.stopRoom();
@@ -689,23 +678,29 @@ class AudioEngine {
     this.musicBus.gain.cancelScheduledValues(ctx.currentTime);
     this.musicBus.gain.setValueAtTime(0, ctx.currentTime);
     this.musicBus.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 1.2);
-    this.startAfroSynth();
+    this.startRooftopTrack(ctx);
     this.notify();
   }
 
-  private startAfroSynth() {
-    if (!this.ctx || this.afroTimer !== null) return;
-    this.afroStep = 0;
-    this.afroBar = 0;
-    this.afroNext = this.ctx.currentTime + 0.06;
-    this.afroTimer = window.setInterval(() => this.afroScheduler(), LOOKAHEAD_MS);
+  private startRooftopTrack(ctx: AudioContext) {
+    if (!this.afroAudio) {
+      const audio = new Audio(ROOFTOP_TRACK_URL);
+      audio.loop = true;
+      audio.preload = 'auto';
+      this.afroAudio = audio;
+      try {
+        this.afroSource = ctx.createMediaElementSource(audio);
+        this.afroSource.connect(this.musicBus!);
+      } catch {
+        // sans Web Audio, l'element joue directement
+        this.afroSource = null;
+      }
+    }
+    void this.afroAudio.play().catch(() => undefined);
   }
 
   private stopAfro() {
-    if (this.afroTimer !== null) {
-      clearInterval(this.afroTimer);
-      this.afroTimer = null;
-    }
+    this.afroAudio?.pause();
 
     if (this.track === 'afro') {
       if (this.musicBus && this.ctx) {
@@ -714,169 +709,6 @@ class AudioEngine {
       }
       this.track = 'none';
     }
-  }
-
-  private afroScheduler() {
-    if (!this.ctx) return;
-    const stepDur = 60 / AFRO_BPM / 4;
-    while (this.afroNext < this.ctx.currentTime + SCHEDULE_AHEAD_S) {
-      this.afroStepAt(this.afroStep, this.afroNext, stepDur);
-      this.afroNext += stepDur;
-      this.afroStep = (this.afroStep + 1) % 16;
-      if (this.afroStep === 0) this.afroBar++;
-    }
-  }
-
-  private afroStepAt(step: number, t0: number, stepDur: number) {
-    const bar = this.afroBar % 4;
-    const phrase = this.afroBar % 16;
-    // Leger swing sur les doubles croches, typique de l'afro house
-    const t = step % 2 === 1 ? t0 + stepDur * 0.12 : t0;
-    // Arrangement sur 16 mesures : intro percussions, groupe complet, pause sans kick, retour
-    const full = this.afroBar >= 2;
-    const breakdown = phrase >= 12 && phrase < 14;
-    if (step % 4 === 0 && !breakdown) this.afroKick(t);
-    if (step % 4 === 2) this.noiseHit(t, 'highpass', 8200, 0.7, 0.14, 0.002, 0.16, this.musicBus!);
-    this.noiseHit(t, 'bandpass', 6400, 1.2, step % 2 ? 0.035 : 0.065, 0.004, 0.05, this.musicBus!);
-    if ((step === 4 || step === 12) && !breakdown) this.noiseHit(t, 'bandpass', 1900, 1.4, 0.16, 0.002, 0.12, this.musicBus!);
-    if (step in AFRO_CONGA) this.afroConga(t, AFRO_CONGA[step]);
-    // Roulement de toms tribaux avant chaque retour du groupe
-    if (phrase === 15 && step >= 8 && step % 2 === 0) this.afroConga(t, step >= 12 ? 0 : 1);
-    if (!full) return;
-    if (step === 0) this.afroPad(AFRO_CHORDS[bar], t, stepDur * 16);
-    if (breakdown) {
-      if (step % 4 === 0) this.afroKalimba(midiToHz(AFRO_KALIMBA[(step / 4 + bar) % AFRO_KALIMBA.length] + 12), t);
-      return;
-    }
-    if (AFRO_BASS_STEPS.has(step)) this.afroBass(midiToHz(AFRO_BASS_ROOTS[bar] + (step === 14 ? 7 : 0)), t, stepDur * 1.6);
-    if (AFRO_STAB_STEPS.has(step)) this.afroStab(AFRO_CHORDS[bar], t);
-    if (this.afroBar % 8 >= 4 && (step === 0 || step === 3 || step === 6 || step === 9 || step === 12)) {
-      const note = AFRO_KALIMBA[(step / 3 + bar * 2 + Math.floor(this.afroBar / 2)) % AFRO_KALIMBA.length];
-      this.afroKalimba(midiToHz(note + 12), t);
-    }
-  }
-
-  /** Nappe chaude et filtree qui porte l'harmonie */
-  private afroPad(chord: number[], t: number, length: number) {
-    const ctx = this.ctx!;
-    const lp = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(700, t);
-    lp.frequency.linearRampToValueAtTime(1300, t + length * 0.6);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.035, t + 0.6);
-    g.gain.setValueAtTime(0.035, t + length * 0.85);
-    g.gain.linearRampToValueAtTime(0.0001, t + length);
-    lp.connect(g).connect(this.musicBus!);
-    chord.slice(0, 4).forEach((n, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.value = midiToHz(n - 12);
-      osc.detune.value = i % 2 ? 8 : -8;
-      osc.connect(lp);
-      osc.start(t);
-      osc.stop(t + length + 0.05);
-    });
-  }
-
-  private afroKick(t: number) {
-    const ctx = this.ctx!;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(140, t);
-    osc.frequency.exponentialRampToValueAtTime(46, t + 0.12);
-    g.gain.setValueAtTime(0.95, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-    osc.connect(g).connect(this.musicBus!);
-    osc.start(t);
-    osc.stop(t + 0.45);
-  }
-
-  private afroConga(t: number, tone: number) {
-    const ctx = this.ctx!;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    const f = [196, 262, 330][tone];
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(f * 1.5, t);
-    osc.frequency.exponentialRampToValueAtTime(f, t + 0.03);
-    g.gain.setValueAtTime(0.22, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-    osc.connect(g).connect(this.musicBus!);
-    osc.start(t);
-    osc.stop(t + 0.25);
-  }
-
-  private afroBass(freq: number, t: number, length: number) {
-    const ctx = this.ctx!;
-    const osc = ctx.createOscillator();
-    const sub = ctx.createOscillator();
-    const lp = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    osc.type = 'triangle';
-    sub.type = 'sine';
-    osc.frequency.value = freq;
-    sub.frequency.value = freq;
-    lp.type = 'lowpass';
-    lp.frequency.value = 420;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.42, t + 0.01);
-    g.gain.setTargetAtTime(0, t + length * 0.7, 0.04);
-    osc.connect(lp);
-    sub.connect(lp);
-    lp.connect(g).connect(this.musicBus!);
-    osc.start(t);
-    sub.start(t);
-    osc.stop(t + length + 0.2);
-    sub.stop(t + length + 0.2);
-  }
-
-  private afroStab(chord: number[], t: number) {
-    const ctx = this.ctx!;
-    const lp = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    lp.type = 'lowpass';
-    lp.Q.value = 4;
-    lp.frequency.setValueAtTime(2600, t);
-    lp.frequency.exponentialRampToValueAtTime(500, t + 0.18);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.07, t + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-    lp.connect(g).connect(this.musicBus!);
-    chord.forEach((n, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.value = midiToHz(n);
-      osc.detune.value = i % 2 ? 6 : -6;
-      osc.connect(lp);
-      osc.start(t);
-      osc.stop(t + 0.3);
-    });
-  }
-
-  private afroKalimba(freq: number, t: number) {
-    const ctx = this.ctx!;
-    const osc = ctx.createOscillator();
-    const over = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    over.type = 'sine';
-    osc.frequency.value = freq;
-    over.frequency.value = freq * 5.4;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.12, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-    const og = ctx.createGain();
-    og.gain.setValueAtTime(0.05, t);
-    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-    osc.connect(g).connect(this.musicBus!);
-    over.connect(og).connect(this.musicBus!);
-    osc.start(t);
-    over.start(t);
-    osc.stop(t + 0.75);
-    over.stop(t + 0.1);
   }
 }
 

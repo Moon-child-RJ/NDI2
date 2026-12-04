@@ -124,6 +124,8 @@ const P2_PENGUIN: PenguinConfig = { plumage: '#5b2a86', belly: '#f3ecdd', headwe
 export function LaserMazeGame() {
   const { visitor, hush } = useMuseum();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const replayRef = useRef<HTMLButtonElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const stateRef = useRef<LaserMazeState | null>(null);
   const staticLayer = useRef<{ canvas: HTMLCanvasElement; version: number } | null>(null);
   const held = useRef<Record<PlayerId, string[]>>({ 1: [], 2: [] });
@@ -676,6 +678,27 @@ export function LaserMazeGame() {
     if (import.meta.env.DEV) (window as unknown as { __laserMaze?: unknown }).__laserMaze = stateRef;
   };
 
+  // fin de partie : le bouton Rejouer prend le focus et Entree / Espace / R relancent une partie,
+  // pour pouvoir enchainer les parties sans souris (avant, le clavier ne faisait plus rien)
+  const startRef = useRef(start);
+  startRef.current = start;
+  useEffect(() => {
+    if (phase !== 'over') return;
+    replayRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const k = e.key.toLowerCase();
+      const inGame = e.target === document.body || (e.target instanceof Node && !!sectionRef.current?.contains(e.target));
+      const onButton = e.target instanceof HTMLButtonElement;
+      if (inGame && (k === 'r' || (!onButton && (k === 'enter' || k === ' ')))) {
+        e.preventDefault();
+        startRef.current(mode);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, mode]);
+
   const winnerIndex = result?.winner ? result.winner - 1 : 0;
   const best = result?.scores[winnerIndex];
 
@@ -717,7 +740,7 @@ export function LaserMazeGame() {
   const timerLabel = `${Math.floor(timeLeft / 60)}:${String(Math.floor(timeLeft % 60)).padStart(2, '0')}`;
 
   return (
-    <section className="lmaze" aria-label="Labyrinthe des Archives Oubliées">
+    <section ref={sectionRef} className="lmaze" aria-label="Labyrinthe des Archives Oubliées">
       <div className="lmaze__stage">
         <header className="lmaze__hud" aria-live="off">
           <span className={`lmaze__chip ${timeLeft < 20 ? 'is-urgent' : ''}`}>
@@ -789,19 +812,21 @@ export function LaserMazeGame() {
             </div>
           )}
 
-          {phase === 'over' && result && best && (
+          {phase === 'over' && (
             <div className="lmaze__overlay">
-              <span className="eyebrow">{result.timeout ? 'Temps écoulé' : mode === 'duo' ? `Victoire du joueur ${result.winner}` : 'Terminal atteint'}</span>
-              <h3>{result.timeout ? 'Les archives se referment...' : 'Archives sauvées !'}</h3>
-              <p className="lmaze__formula mono">
-                {best.points} pts + {best.timeLeft.toFixed(1)} s × 10 = <strong>{best.score}</strong>
-              </p>
-              {mode === 'duo' && (
+              <span className="eyebrow">{!result || result.timeout ? 'Temps écoulé' : mode === 'duo' ? `Victoire du joueur ${result.winner}` : 'Terminal atteint'}</span>
+              <h3>{!result || result.timeout ? 'Les archives se referment...' : 'Archives sauvées !'}</h3>
+              {best && (
+                <p className="lmaze__formula mono">
+                  {best.points} pts + {best.timeLeft.toFixed(1)} s × 10 = <strong>{best.score}</strong>
+                </p>
+              )}
+              {mode === 'duo' && result && (
                 <p className="lmaze__duo">
                   J1 : {result.scores[0].score} pts · J2 : {result.scores[1]?.score ?? 0} pts. Seul le premier arrivé garde le bonus de temps.
                 </p>
               )}
-              {!saved ? (
+              {!best ? null : !saved ? (
                 <form className="lmaze__form" onSubmit={save}>
                   <label className="sr-only" htmlFor="lmaze-name">
                     Pseudo
@@ -817,8 +842,8 @@ export function LaserMazeGame() {
                 </p>
               )}
               <div className="lmaze__start">
-                <button className="btn btn--ghost" onClick={() => start(mode)}>
-                  <Icon name="refresh" size={16} /> Rejouer
+                <button ref={replayRef} className="btn btn--primary" onClick={() => start(mode)}>
+                  <Icon name="refresh" size={16} /> Rejouer <kbd>R</kbd>
                 </button>
                 <button className="btn btn--ghost" onClick={() => setPhase('ready')}>
                   Changer de mode
