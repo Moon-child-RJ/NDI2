@@ -84,6 +84,9 @@ function penguinImage(config: PenguinConfig, prefix: string): HTMLImageElement {
   return img;
 }
 
+/** Une image cassee ou pas encore chargee ferait planter drawImage et figerait la partie. */
+const spriteReady = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+
 /* ---------- Clavier ---------- */
 const KEYMAP: Record<Mode, Record<string, { player: PlayerId; dir?: Vec; shoot?: boolean }>> = {
   solo: {
@@ -434,7 +437,7 @@ export function LaserMazeGame() {
       g.globalAlpha = 0.38 + Math.sin(t * 6) * 0.06;
       g.shadowColor = PALETTE.cyan;
       g.shadowBlur = 12;
-      g.drawImage(sprites[1], gx * CELL - 15, gy * CELL - 18, 30, 36);
+      if (spriteReady(sprites[1])) g.drawImage(sprites[1], gx * CELL - 15, gy * CELL - 18, 30, 36);
       g.globalCompositeOperation = 'source-atop';
       g.fillStyle = PALETTE.cyan;
       g.globalAlpha = 0.35;
@@ -523,7 +526,13 @@ export function LaserMazeGame() {
       const flip = p.facing === 'left' ? -1 : 1;
       g.translate(x, y);
       g.scale(flip, 1);
-      g.drawImage(sprites[p.id], -15, -19, 30, 36);
+      if (spriteReady(sprites[p.id])) g.drawImage(sprites[p.id], -15, -19, 30, 36);
+      else {
+        g.fillStyle = p.id === 1 ? PALETTE.cyan : PALETTE.gold;
+        g.beginPath();
+        g.arc(0, 0, 11, 0, Math.PI * 2);
+        g.fill();
+      }
       g.restore();
       // scanneur : petit repere dans la direction du regard
       const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.facing];
@@ -567,8 +576,13 @@ export function LaserMazeGame() {
         inputs[id] = entry?.dir ?? { x: 0, y: 0 };
       }
       if (padDir.current) inputs[1] = padDir.current;
-      handleEvents(update(s, inputs, dt));
-      draw();
+      try {
+        handleEvents(update(s, inputs, dt));
+        draw();
+      } catch (err) {
+        // une erreur sur une image ne doit jamais bloquer la partie : on la signale et la boucle continue
+        console.error('[labyrinthe]', err);
+      }
 
       hudTimer += dt;
       if (hudTimer > 0.1 || s.phase !== 'playing') {
