@@ -69,65 +69,137 @@ export function PopoProfileCard({ penguin }: { penguin: PenguinConfig }) {
 
   return (
     <div className="popo-card">
-      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="popo-card__svg" role="img" aria-label="Carte de présentation de Popo, guide conservateur de Boss Time">
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="popo-card__svg" role="img" aria-label="Carte de présentation de Popo, pingouin conservateur de Boss Time">
         <defs>
           <clipPath id="popo-card-clip">
-            <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} rx="44" />
+            <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} rx="48" />
           </clipPath>
           <clipPath id="popo-card-photo">
-            <rect x="174" y="504" width="732" height="572" rx="28" />
+            <rect x="174" y="504" width="732" height="572" rx="32" />
           </clipPath>
-          <linearGradient id="popo-card-photo-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#c3ccdc" />
-            <stop offset="1" stopColor="#a6b1c6" />
+          <linearGradient id="popo-card-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#1d3170" />
+            <stop offset="0.55" stopColor={BRAND_NAVY} />
+            <stop offset="1" stopColor="#0d1736" />
           </linearGradient>
-          <radialGradient id="popo-card-spot" cx="0.5" cy="0.35" r="0.6">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
+          <linearGradient id="popo-card-curve" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#3b55a0" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#24365f" stopOpacity="0.15" />
+          </linearGradient>
+          <radialGradient id="popo-card-glow" cx="0.85" cy="0.05" r="0.6">
+            <stop offset="0" stopColor="#8fb2ff" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#8fb2ff" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="popo-card-back" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#c9d1e4" />
+            <stop offset="1" stopColor="#9aa6c2" />
+          </linearGradient>
+          <linearGradient id="popo-card-photo-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#e9eef8" />
+            <stop offset="0.62" stopColor="#c4cee3" />
+            <stop offset="1" stopColor="#9eabc8" />
+          </linearGradient>
+          <radialGradient id="popo-card-spot" cx="0.5" cy="0.3" r="0.55">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0.85" />
             <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="popo-card-gold" x1="0" x2="1">
+            <stop offset="0" stopColor="#f6dc9a" />
+            <stop offset="0.5" stopColor="#e8c234" />
+            <stop offset="1" stopColor="#c69a4c" />
+          </linearGradient>
+          <filter id="popo-card-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="18" stdDeviation="22" floodColor="#0a1230" floodOpacity="0.35" />
+          </filter>
         </defs>
 
         {/* Carte arriere inclinee */}
-        <rect x={CARD.x + 40} y={CARD.y + 50} width={CARD.w} height={CARD.h} rx="44" fill="#b3b9c9" transform={`rotate(-2.6 ${CARD.x + CARD.w} ${CARD.y + CARD.h})`} />
+        <rect
+          x={CARD.x + 36}
+          y={CARD.y + 44}
+          width={CARD.w}
+          height={CARD.h}
+          rx="48"
+          fill="url(#popo-card-back)"
+          transform={`rotate(-2.6 ${CARD.x + CARD.w} ${CARD.y + CARD.h})`}
+        />
 
         {/* Carte */}
-        <g clipPath="url(#popo-card-clip)">
-          <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} fill={BRAND_NAVY} />
-          <path d={`M585 ${CARD.y} C 640 220, 650 470, 700 504 L ${CARD.x + CARD.w} 590 V ${CARD.y} Z`} fill="#24365f" />
+        <g filter="url(#popo-card-shadow)">
+          <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} rx="48" fill="url(#popo-card-bg)" />
         </g>
+        <g clipPath="url(#popo-card-clip)">
+          <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} fill="url(#popo-card-glow)" />
+          <path d={`M600 ${CARD.y} C 650 230, 640 460, 720 530 S ${CARD.x + CARD.w} 600, ${CARD.x + CARD.w} 600 V ${CARD.y} Z`} fill="url(#popo-card-curve)" />
+          {/* fines lignes de guilloche */}
+          {[0, 1, 2, 3].map((i) => (
+            <path
+              key={i}
+              d={`M${CARD.x} ${1170 - i * 26} C 400 ${1120 - i * 30}, 700 ${1210 - i * 22}, ${CARD.x + CARD.w} ${1140 - i * 28}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeOpacity="0.05"
+              strokeWidth="2"
+            />
+          ))}
+        </g>
+        <rect x={CARD.x + 14} y={CARD.y + 14} width={CARD.w - 28} height={CARD.h - 28} rx="36" fill="none" stroke="url(#popo-card-gold)" strokeOpacity="0.45" strokeWidth="2" />
 
         {/* Nom et role */}
-        <text x="174" y="244" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="92" fontWeight="800" letterSpacing="-3" fill="#ffffff">
+        <text x="174" y="214" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="22" fontWeight="600" letterSpacing="5" fill="#e8c234">
+          GUIDE OFFICIEL
+        </text>
+        <text x="168" y="318" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="120" fontWeight="800" letterSpacing="-5" fill="#ffffff">
           Popo
         </text>
-        <rect x="174" y="404" width="296" height="50" rx="25" fill="#ffffff" />
-        <text x="322" y="438" textAnchor="middle" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="24" fontWeight="600" fill={BRAND_NAVY}>
+        <rect x="174" y="404" width="318" height="56" rx="28" fill="#ffffff" />
+        <circle cx="206" cy="432" r="9" fill="url(#popo-card-gold)" />
+        <text x="226" y="441" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="24" fontWeight="650" fill={BRAND_NAVY}>
           Pingouin conservateur
         </text>
 
         {/* QR code au style du pack */}
-        <BrandQrCode text={origin} size={190} x={716} y={184} />
+        <g filter="url(#popo-card-shadow)">
+          <BrandQrCode text={origin} size={196} x={710} y={180} />
+        </g>
+        <text x="808" y="410" textAnchor="middle" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="15" fontWeight="600" letterSpacing="3" fill="#ffffff" fillOpacity="0.55">
+          SCANNEZ-MOI
+        </text>
 
         {/* Portrait */}
         <g clipPath="url(#popo-card-photo)">
           <rect x="174" y="504" width="732" height="572" fill="url(#popo-card-photo-bg)" />
+          {/* arche de galerie en fond */}
+          <path d="M370 1076 V 720 a 170 170 0 0 1 340 0 V 1076" fill="#ffffff" fillOpacity="0.35" />
+          <path d="M370 1076 V 720 a 170 170 0 0 1 340 0 V 1076" fill="none" stroke="url(#popo-card-gold)" strokeOpacity="0.6" strokeWidth="6" />
           <rect x="174" y="504" width="732" height="572" fill="url(#popo-card-spot)" />
-          <ellipse cx="540" cy="1066" rx="190" ry="26" fill="#000" opacity="0.12" />
-          <g transform="translate(340 560)">
-            <PenguinGuide config={penguin} expression="proud" size={400} idPrefix="card-popo-" title="Popo" />
+          <rect x="174" y="1012" width="732" height="64" fill="#8e9bb9" fillOpacity="0.35" />
+          <g transform="translate(375 610)">
+            <PenguinGuide config={penguin} expression="proud" size={330} idPrefix="card-popo-" title="Popo" />
+          </g>
+          {/* puces d'informations */}
+          <g fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="18" fontWeight="600">
+            <rect x="198" y="528" width="150" height="40" rx="20" fill="#ffffff" fillOpacity="0.85" />
+            <text x="273" y="554" textAnchor="middle" fill={BRAND_NAVY}>
+              Depuis 2046
+            </text>
+            <rect x="708" y="528" width="174" height="40" rx="20" fill={BRAND_NAVY} fillOpacity="0.85" />
+            <text x="795" y="554" textAnchor="middle" fill="#ffffff">
+              15 salles · 3 étages
+            </text>
           </g>
         </g>
 
         {/* Pied de carte */}
-        <image href={appIcon} x="174" y="1118" width="58" height="58" />
-        <text x="248" y="1144" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="24" fontWeight="700" fill="#ffffff">
+        <image href={appIcon} x="174" y="1116" width="62" height="62" />
+        <text x="252" y="1144" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="26" fontWeight="700" fill="#ffffff">
           Boss Time
         </text>
-        <text x="248" y="1170" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="16" fill="#ffffff" fillOpacity="0.6">
-          Nuit de l'Info 2026
+        <text x="252" y="1172" fontFamily="Inter, -apple-system, Arial, sans-serif" fontSize="16" fill="#ffffff" fillOpacity="0.6">
+          Le Musée des Réussites de l'Humanité
         </text>
-        <text x="906" y="1158" textAnchor="end" fontFamily="'SF Mono', 'JetBrains Mono', Menlo, monospace" fontSize="24" fill="#ffffff" fillOpacity="0.85">
-          {host.length > 28 ? `${host.slice(0, 27)}…` : host}
+        <text x="906" y="1158" textAnchor="end" fontFamily="'SF Mono', 'JetBrains Mono', Menlo, monospace" fontSize="22" fill="#ffffff" fillOpacity="0.85">
+          {host.length > 24 ? `${host.slice(0, 23)}…` : host}
         </text>
       </svg>
 
