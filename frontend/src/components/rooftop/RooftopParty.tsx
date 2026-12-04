@@ -14,7 +14,7 @@ import './rooftop.css';
 /* =====================================================================
    Bonus : le toit-terrasse de Boss Time. Il s'ouvre quand les 15 salles
    ont ete visitees. Grande fete de nuit au-dessus de la ville : les
-   pingouins du musee dansent sur de l'afro house synthetisee en direct,
+   pingouins du musee dansent sur Bongololo (afro house) joue en boucle,
    Popo peut circuler entre eux, discuter et lancer le show lumiere
    depuis la cabine du DJ.
    ===================================================================== */
@@ -263,7 +263,7 @@ export function RooftopParty() {
         <button className={`rooftop-dj ${near?.id === 'dj' ? 'is-near' : ''}`} style={{ left: DJ_X }} onClick={() => w.walkTo('dj')} aria-label="Cabine du DJ : lancer le show lumière">
           <span className="rooftop-dj__screen">
             <span className="eyebrow">En ce moment</span>
-            <strong>Afro house · 122 BPM</strong>
+            <strong>Bongololo · afro house</strong>
             <span className="rooftop-dj__eq" aria-hidden="true">
               {[...Array(12)].map((_, i) => (
                 <span key={i} style={{ animationDelay: `${(i % 5) * -0.12}s` }} />
