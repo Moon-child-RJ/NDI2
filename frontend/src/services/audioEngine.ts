@@ -1,3 +1,6 @@
+import { ROOM_MUSIC } from '../data/roomMusicData';
+import { RoomSynth } from './roomSynth';
+
 /* =====================================================================
    Moteur audio de Boss Time (Web Audio API, aucune dependance).
    - Ambiance musee : trio jazz swing (contrebasse, ride, balais, Rhodes).
@@ -7,7 +10,10 @@
      accords mineurs pinces, basse profonde et kalimba).
    ===================================================================== */
 
-type Track = 'none' | 'ambient' | 'hardtech' | 'afro';
+type Track = 'none' | 'ambient' | 'hardtech' | 'afro' | 'room';
+/** Lieu ou se trouve le visiteur : decide de la musique a (re)lancer */
+type Scene = { kind: 'museum' } | { kind: 'room'; id: number } | { kind: 'rave' } | { kind: 'roof' };
+
 
 const BPM = 152;
 const STEPS_PER_BEAT = 4;
@@ -52,6 +58,7 @@ const AFRO_STAB_STEPS = new Set([2, 7, 10, 15]);
 const AFRO_CONGA: Record<number, number> = { 3: 0, 6: 1, 7: 1, 11: 0, 13: 1, 14: 2 };
 const AFRO_KALIMBA = [69, 72, 74, 76, 79, 81];
 
+
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -77,15 +84,24 @@ class AudioEngine {
   private jazzNextTime = 0;
   private jazzStep = 0;
   private userSilenced = false;
-  private ambientBeforeRave = false;
   private resumeTimer: number | null = null;
 
   private subscribers = new Set<() => void>();
+  private scene: Scene = { kind: 'museum' };
+  private roomSynth: RoomSynth | null = null;
+  private roomStyle = '';
+
 
   /* ---------------- Etat public ---------------- */
 
   get currentTrack(): Track {
     return this.track;
+  }
+  /** Style musical en cours dans une salle (affiche dans la scene) */
+  get currentStyle(): string {
+    if (this.track === 'room') return this.roomStyle;
+    if (this.track === 'afro') return 'Afro house · 122 BPM';
+    return '';
   }
   get isMuted(): boolean {
     return this.muted;
@@ -190,6 +206,7 @@ class AudioEngine {
   stopAll() {
     this.stopHardTech();
     this.stopAfro();
+    this.stopRoom();
     this.stopAmbient();
     this.track = 'none';
     this.notify();
@@ -208,6 +225,7 @@ class AudioEngine {
     this.userSilenced = false;
     this.stopHardTech();
     this.stopAfro();
+    this.stopRoom();
     if (this.track === 'ambient') return;
     this.track = 'ambient';
 
@@ -230,24 +248,6 @@ class AudioEngine {
   silence() {
     this.userSilenced = true;
     this.stopAll();
-  }
-
-  /** Sortie du rooftop : meme comportement que la salle Rave. */
-  exitParty() {
-    this.exitRave();
-  }
-
-  /** Sortie de la salle Rave : coupure nette, puis retour du jazz apres 1,5 s. */
-  exitRave() {
-    const resume = this.ambientBeforeRave && !this.userSilenced;
-    this.stopAll();
-    if (this.resumeTimer !== null) clearTimeout(this.resumeTimer);
-    if (resume) {
-      this.resumeTimer = window.setTimeout(() => {
-        this.resumeTimer = null;
-        if (this.track === 'none') this.playAmbient();
-      }, 1500);
-    }
   }
 
   private stopAmbient() {
@@ -437,9 +437,9 @@ class AudioEngine {
   playHardTech() {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus || !this.distortion) return;
-    if (this.track !== 'hardtech') this.ambientBeforeRave = this.track === 'ambient' || !this.userSilenced;
     this.stopAmbient();
     this.stopAfro();
+    this.stopRoom();
     if (this.track === 'hardtech') return;
     this.track = 'hardtech';
 
@@ -484,7 +484,7 @@ class AudioEngine {
     this.acidGain?.disconnect();
     this.acidFilter = null;
     this.acidGain = null;
-    if (this.musicBus && this.ctx) {
+    if (this.track === 'hardtech' && this.musicBus && this.ctx) {
       // Coupure instantanee demandee par le cahier des charges
       this.musicBus.gain.cancelScheduledValues(this.ctx.currentTime);
       this.musicBus.gain.setValueAtTime(0, this.ctx.currentTime);
@@ -589,6 +589,78 @@ class AudioEngine {
     if (!slide) gain.setTargetAtTime(0.02, t + stepDuration * 0.6, 0.02);
   }
 
+  /* ---------------- Musique selon le lieu ---------------- */
+
+  /**
+   * Le visiteur change de lieu : chaque salle a sa musique, le toit son
+   * afro house, la salle Rave sa hard-tech et le reste du musee son jazz.
+   * Rien ne demarre si le visiteur a coupe la musique lui-meme.
+   */
+  enterScene(scene: Scene) {
+    this.scene = scene;
+    if (!this.userSilenced) this.playScene(false);
+  }
+
+  /** Retour dans les galeries : la musique du lieu s'arrete et le jazz reprend. */
+  leaveScene() {
+    // Sortie de la salle Rave : coupure nette puis jazz 1,5 s plus tard (cahier des charges CESI)
+    const delay = this.scene.kind === 'rave' ? 1500 : 900;
+    this.scene = { kind: 'museum' };
+    const resume = !this.userSilenced;
+    if (this.track !== 'ambient') this.stopAll();
+    if (this.resumeTimer !== null) clearTimeout(this.resumeTimer);
+    if (resume) {
+      this.resumeTimer = window.setTimeout(() => {
+        this.resumeTimer = null;
+        if (this.track === 'none' && this.scene.kind === 'museum') this.playAmbient();
+      }, delay);
+    }
+  }
+
+  /** Premier geste du visiteur (marche, clic) : demarre la musique du lieu si besoin. */
+  autoStartScene() {
+    if (this.userSilenced) return;
+    if (this.track === 'none') this.playScene(false);
+    else if (this.track === 'afro') this.playAfroHouse();
+    else this.ensureContext();
+  }
+
+  /** Lance la musique du lieu actuel (bouton son du HUD). */
+  playScene(fromUser = true) {
+    if (fromUser) this.userSilenced = false;
+    const s = this.scene;
+    if (s.kind === 'room') this.playRoom(s.id);
+    else if (s.kind === 'roof') this.playAfroHouse();
+    else if (s.kind === 'rave') this.playHardTech();
+    else this.playAmbient();
+  }
+
+  playRoom(id: number) {
+    const preset = ROOM_MUSIC[id];
+    const ctx = this.ensureContext();
+    if (!ctx || !preset || !this.master || !this.noiseBuffer) return;
+    if (this.track === 'room' && this.roomStyle === preset.style) return;
+    if (this.resumeTimer !== null) {
+      clearTimeout(this.resumeTimer);
+      this.resumeTimer = null;
+    }
+    this.stopAmbient();
+    this.stopHardTech();
+    this.stopAfro();
+    this.stopRoom();
+    this.roomSynth = new RoomSynth(ctx, this.master, this.noiseBuffer, preset);
+    this.roomSynth.start();
+    this.roomStyle = preset.style;
+    this.track = 'room';
+    this.notify();
+  }
+
+  private stopRoom() {
+    this.roomSynth?.stop();
+    this.roomSynth = null;
+    if (this.track === 'room') this.track = 'none';
+  }
+
   /* ---------------- Afro house (rooftop) ---------------- */
 
   private afroTimer: number | null = null;
@@ -604,25 +676,29 @@ class AudioEngine {
   playAfroHouse() {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
-    if (this.track !== 'afro') this.ambientBeforeRave = this.track === 'ambient' || !this.userSilenced;
     if (this.resumeTimer !== null) {
       clearTimeout(this.resumeTimer);
       this.resumeTimer = null;
     }
+    if (this.track === 'afro') return;
     this.stopAmbient();
     this.stopHardTech();
-    if (this.track === 'afro') return;
+    this.stopRoom();
     this.track = 'afro';
 
     this.musicBus.gain.cancelScheduledValues(ctx.currentTime);
     this.musicBus.gain.setValueAtTime(0, ctx.currentTime);
     this.musicBus.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 1.2);
+    this.startAfroSynth();
+    this.notify();
+  }
 
+  private startAfroSynth() {
+    if (!this.ctx || this.afroTimer !== null) return;
     this.afroStep = 0;
     this.afroBar = 0;
-    this.afroNext = ctx.currentTime + 0.06;
+    this.afroNext = this.ctx.currentTime + 0.06;
     this.afroTimer = window.setInterval(() => this.afroScheduler(), LOOKAHEAD_MS);
-    this.notify();
   }
 
   private stopAfro() {
@@ -630,6 +706,7 @@ class AudioEngine {
       clearInterval(this.afroTimer);
       this.afroTimer = null;
     }
+
     if (this.track === 'afro') {
       if (this.musicBus && this.ctx) {
         this.musicBus.gain.cancelScheduledValues(this.ctx.currentTime);
@@ -650,22 +727,57 @@ class AudioEngine {
     }
   }
 
-  private afroStepAt(step: number, t: number, stepDur: number) {
+  private afroStepAt(step: number, t0: number, stepDur: number) {
     const bar = this.afroBar % 4;
-    // Intro de 2 mesures : percussions seules, puis tout le groupe
+    const phrase = this.afroBar % 16;
+    // Leger swing sur les doubles croches, typique de l'afro house
+    const t = step % 2 === 1 ? t0 + stepDur * 0.12 : t0;
+    // Arrangement sur 16 mesures : intro percussions, groupe complet, pause sans kick, retour
     const full = this.afroBar >= 2;
-    if (step % 4 === 0) this.afroKick(t);
+    const breakdown = phrase >= 12 && phrase < 14;
+    if (step % 4 === 0 && !breakdown) this.afroKick(t);
     if (step % 4 === 2) this.noiseHit(t, 'highpass', 8200, 0.7, 0.14, 0.002, 0.16, this.musicBus!);
-    this.noiseHit(t, 'bandpass', 6400, 1.2, step % 2 ? 0.035 : 0.06, 0.004, 0.05, this.musicBus!);
-    if (step === 4 || step === 12) this.noiseHit(t, 'bandpass', 1900, 1.4, 0.16, 0.002, 0.12, this.musicBus!);
+    this.noiseHit(t, 'bandpass', 6400, 1.2, step % 2 ? 0.035 : 0.065, 0.004, 0.05, this.musicBus!);
+    if ((step === 4 || step === 12) && !breakdown) this.noiseHit(t, 'bandpass', 1900, 1.4, 0.16, 0.002, 0.12, this.musicBus!);
     if (step in AFRO_CONGA) this.afroConga(t, AFRO_CONGA[step]);
+    // Roulement de toms tribaux avant chaque retour du groupe
+    if (phrase === 15 && step >= 8 && step % 2 === 0) this.afroConga(t, step >= 12 ? 0 : 1);
     if (!full) return;
+    if (step === 0) this.afroPad(AFRO_CHORDS[bar], t, stepDur * 16);
+    if (breakdown) {
+      if (step % 4 === 0) this.afroKalimba(midiToHz(AFRO_KALIMBA[(step / 4 + bar) % AFRO_KALIMBA.length] + 12), t);
+      return;
+    }
     if (AFRO_BASS_STEPS.has(step)) this.afroBass(midiToHz(AFRO_BASS_ROOTS[bar] + (step === 14 ? 7 : 0)), t, stepDur * 1.6);
     if (AFRO_STAB_STEPS.has(step)) this.afroStab(AFRO_CHORDS[bar], t);
     if (this.afroBar % 8 >= 4 && (step === 0 || step === 3 || step === 6 || step === 9 || step === 12)) {
       const note = AFRO_KALIMBA[(step / 3 + bar * 2 + Math.floor(this.afroBar / 2)) % AFRO_KALIMBA.length];
       this.afroKalimba(midiToHz(note + 12), t);
     }
+  }
+
+  /** Nappe chaude et filtree qui porte l'harmonie */
+  private afroPad(chord: number[], t: number, length: number) {
+    const ctx = this.ctx!;
+    const lp = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(700, t);
+    lp.frequency.linearRampToValueAtTime(1300, t + length * 0.6);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.035, t + 0.6);
+    g.gain.setValueAtTime(0.035, t + length * 0.85);
+    g.gain.linearRampToValueAtTime(0.0001, t + length);
+    lp.connect(g).connect(this.musicBus!);
+    chord.slice(0, 4).forEach((n, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = midiToHz(n - 12);
+      osc.detune.value = i % 2 ? 8 : -8;
+      osc.connect(lp);
+      osc.start(t);
+      osc.stop(t + length + 0.05);
+    });
   }
 
   private afroKick(t: number) {
@@ -769,3 +881,6 @@ class AudioEngine {
 }
 
 export const audioEngine = new AudioEngine();
+
+// Outils de developpement : etat audio inspectable depuis la console et les tests
+if (import.meta.env.DEV) (window as unknown as { __audio: AudioEngine }).__audio = audioEngine;
