@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useMuseum } from '../../state/MuseumContext';
-import { FLOORS, getFloor, roomsOfFloor } from '../../data/roomsData';
+import { FLOORS, ROOMS, getFloor, roomsOfFloor } from '../../data/roomsData';
 import { CORRIDOR_HINT, HALL_LINES } from '../../data/dialoguesData';
 import { PenguinGuide } from '../visual-novel/PenguinGuide';
 import { DoorLockPuzzle } from '../doors/DoorLockPuzzle';
@@ -641,30 +641,52 @@ export function MuseumMap({ level, spawn }: { level: Level; spawn?: string }) {
   );
 }
 
-/* ---------- Selecteur d'etage : souris, fleches ou ZS, Entree, raccourcis H/1/2/3 ---------- */
-function ElevatorPanel({ level, onClose }: { level: Level; onClose: () => void }) {
-  const { go, doorStatus } = useMuseum();
-  const options = useMemo(
-    () => [
+/* ---------- Selecteur d'etage : souris, fleches ou ZS, Entree, raccourcis T/H/1/2/3 ---------- */
+type ElevatorStop = Level | 'roof';
+interface ElevatorOption {
+  level: ElevatorStop;
+  key: string;
+  title: string;
+  detail: string;
+  locked?: boolean;
+}
+
+export function ElevatorPanel({ level, onClose }: { level: ElevatorStop; onClose: () => void }) {
+  const { go, doorStatus, visitor, say } = useMuseum();
+  const options = useMemo<ElevatorOption[]>(() => {
+    const visited = ROOMS.filter((r) => visitor.visitedDoors.includes(r.id)).length;
+    const roofOpen = visited === ROOMS.length;
+    return [
+      {
+        level: 'roof',
+        key: 'T',
+        title: 'Toit-terrasse',
+        detail: roofOpen ? 'La fête des pingouins, en afro house' : `Fermé : ${visited}/${ROOMS.length} salles visitées`,
+        locked: !roofOpen,
+      },
       ...[...FLOORS].reverse().map((f) => {
         const done = roomsOfFloor(f.id as FloorId).filter((r) => ['visited', 'anomaly'].includes(doorStatus(r.id))).length;
         return { level: f.id as Level, key: String(f.id), title: f.title, detail: `${f.period} · ${done}/5 salles` };
       }),
       { level: 0 as Level, key: 'H', title: "Hall d'entrée", detail: 'Accueil et horloge du musée' },
-    ],
-    [doorStatus],
-  );
-  const firstTarget = options.findIndex((o) => o.level === (level === 0 ? 1 : level === 1 ? 0 : level - 1));
+    ];
+  }, [doorStatus, visitor.visitedDoors]);
+  const firstTarget = options.findIndex((o) => o.level === (level === 'roof' ? 3 : level === 0 ? 1 : level === 1 ? 0 : level - 1));
   const [sel, setSel] = useState(Math.max(0, firstTarget));
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const travel = useCallback(
-    (target: Level) => {
+    (target: ElevatorStop) => {
       if (target === level) return;
+      if (target === 'roof') {
+        if (options[0].locked) say(`Le toit s'ouvre quand les ${ROOMS.length} salles ont été visitées. ${options[0].detail}.`, 'neutral');
+        else go({ name: 'rooftop' });
+        return;
+      }
       if (target === 0) go({ name: 'hall', spawn: 'elevator' });
       else go({ name: 'corridor', floor: target as FloorId, spawn: 'elevator' });
     },
-    [go, level],
+    [go, level, options, say],
   );
 
   useEffect(() => {
@@ -713,7 +735,7 @@ function ElevatorPanel({ level, onClose }: { level: Level; onClose: () => void }
           <span className="eyebrow">Ascenseur</span>
           <h2 id="elevator-title">Choisir un étage</h2>
           <p className="map-elevator-panel__hint">
-            <kbd>↑</kbd> <kbd>↓</kbd> pour choisir, <kbd>Entrée</kbd> pour y aller, ou tapez <kbd>H</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>.
+            <kbd>↑</kbd> <kbd>↓</kbd> pour choisir, <kbd>Entrée</kbd> pour y aller, ou tapez <kbd>T</kbd> <kbd>H</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>.
           </p>
         </header>
         <div className="map-elevator-panel__list" role="listbox" aria-label="Étages">
@@ -727,7 +749,7 @@ function ElevatorPanel({ level, onClose }: { level: Level; onClose: () => void }
                 }}
                 role="option"
                 aria-selected={i === sel}
-                className={`map-elevator-panel__floor ${i === sel ? 'is-selected' : ''}`}
+                className={`map-elevator-panel__floor ${i === sel ? 'is-selected' : ''} ${o.locked ? 'is-locked' : ''} ${o.level === 'roof' ? 'is-roof' : ''}`}
                 disabled={here}
                 onMouseEnter={() => !here && setSel(i)}
                 onClick={() => travel(o.level)}
@@ -737,7 +759,11 @@ function ElevatorPanel({ level, onClose }: { level: Level; onClose: () => void }
                   <strong>{o.title}</strong>
                   <span>{o.detail}</span>
                 </span>
-                {here ? <span className="chip">Vous êtes ici</span> : <Icon name={o.level === 0 ? 'arrow-down' : 'arrow-right'} size={16} />}
+                {here ? (
+                  <span className="chip">Vous êtes ici</span>
+                ) : (
+                  <Icon name={o.locked ? 'lock' : o.level === 0 ? 'arrow-down' : o.level === 'roof' ? 'arrow-up' : 'arrow-right'} size={16} />
+                )}
               </button>
             );
           })}

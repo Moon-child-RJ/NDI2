@@ -535,3 +535,8 @@
   font-weight: 700;
 }
 .map-elevator-panel__esc { margin-left: var(--space-2); }
+
+/* Toit-terrasse dans l'ascenseur : verrouille tant que les 15 salles ne sont pas visitees */
+.map-elevator-panel__floor.is-roof .map-elevator-panel__num { background: linear-gradient(135deg, #ff9f0a, #ff2e88); color: #fff; }
+.map-elevator-panel__floor.is-locked { opacity: 0.6; }
+.map-elevator-panel__floor.is-locked .map-elevator-panel__num { background: rgba(255, 255, 255, 0.12); color: var(--text-secondary); }

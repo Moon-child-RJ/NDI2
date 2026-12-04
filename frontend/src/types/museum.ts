@@ -125,7 +125,9 @@ export type View =
   /** spawn : point d'apparition de Popo sur la map ('entrance', 'elevator', 'door-N') */
   | { name: 'hall'; spawn?: string }
   | { name: 'corridor'; floor: FloorId; spawn?: string }
-  | { name: 'room'; roomId: number };
+  | { name: 'room'; roomId: number }
+  /** Toit-terrasse : ouvert une fois les 15 salles visitees */
+  | { name: 'rooftop' };
 
 export interface VisitorState {
   id: string | null;

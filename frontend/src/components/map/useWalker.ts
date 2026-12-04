@@ -73,9 +73,16 @@ export function useWalker({ width, bounds, obstacles, hotspots, spawn, paused, o
     ro.observe(el);
     const io = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= 0.45), { threshold: [0, 0.45, 1] });
     io.observe(el);
+    // Le focus clavier d'un element hors champ ne doit pas faire defiler la scene : la camera s'en charge
+    const lockScroll = () => {
+      el.scrollLeft = 0;
+      el.scrollTop = 0;
+    };
+    el.addEventListener('scroll', lockScroll);
     return () => {
       ro.disconnect();
       io.disconnect();
+      el.removeEventListener('scroll', lockScroll);
     };
   }, []);
 

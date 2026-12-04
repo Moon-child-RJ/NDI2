@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMuseum } from '../../state/MuseumContext';
-import { FLOORS, roomsOfFloor } from '../../data/roomsData';
+import { FLOORS, allRoomsVisited, roomsOfFloor } from '../../data/roomsData';
 import { Icon } from '../common/Icon';
 import type { DoorStatus, FloorId } from '../../types/museum';
 import './layout.css';
@@ -18,7 +18,8 @@ const LEGEND: { status: DoorStatus; label: string }[] = [
 ];
 
 export function MiniMapModal() {
-  const { ui, toggle, go, doorStatus } = useMuseum();
+  const { ui, toggle, go, doorStatus, visitor } = useMuseum();
+  const roofOpen = allRoomsVisited(visitor.visitedDoors);
   const close = () => toggle('mapOpen', false);
   const currentFloor =
     ui.view.name === 'corridor' ? ui.view.floor : ui.view.name === 'room' ? Math.ceil(ui.view.roomId / 5) : 0;
@@ -44,7 +45,14 @@ export function MiniMapModal() {
         </header>
 
         <div className="minimap__building">
-          <div className="minimap__roof" aria-hidden="true" />
+          <button
+            className={`minimap__roof ${roofOpen ? 'is-open' : ''} ${ui.view.name === 'rooftop' ? 'is-current' : ''}`}
+            onClick={() => roofOpen && go({ name: 'rooftop' })}
+            disabled={!roofOpen}
+            aria-label={roofOpen ? 'Toit-terrasse : la fête des pingouins' : 'Toit-terrasse fermé : visitez les 15 salles'}
+          >
+            <span>{roofOpen ? 'Toit-terrasse' : 'Toit fermé'}</span>
+          </button>
           {[...FLOORS].reverse().map((floor) => (
             <section
               key={floor.id}
