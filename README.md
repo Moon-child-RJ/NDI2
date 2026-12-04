@@ -83,6 +83,7 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
   - **Violet** (saut quantique) : téléportation vers un autre sas violet ;
   - **Doré** (séquence secrète) : franchir Cyan, puis Rouge, puis Doré rend tous les sas visibles et positifs pendant 10 s (+500 points). La progression s'affiche dans le HUD.
 - **Laser** (`Espace` ou clic) : les **grilles instables** cèdent en 2 tirs et ouvrent un raccourci vers le terminal (+20). Le **marbre renforcé** (bordure dorée et rivets) renvoie le rayon et coûte 3 s au chronomètre.
+- **Rejouer à volonté** : en fin de partie, le bouton *Rejouer* prend le focus et `Entrée`, `Espace` ou `R` relancent une partie neuve, sans souris.
 - **Sons synthétisés** en Web Audio : tir, impacts, alarme d'inversion, téléportation, révélation, fragments, victoire.
 - **Score** = points collectés + (temps restant x 10), vérifié côté serveur. Le pseudo est pré-rempli avec celui choisi à l'entrée du musée, puis `POST /api/scores/lasergame`. Le **Top 10 des Conservateurs** (`GET /api/scores/lasergame`) s'affiche à côté du plateau.
 - **Bonus :**
