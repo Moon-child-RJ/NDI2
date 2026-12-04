@@ -202,3 +202,20 @@
 @media (prefers-reduced-motion: reduce) {
   .lmaze__board.flash-invert { animation: none; }
 }
+
+/* Panneau des regles */
+.lmaze__rules h3 + .lmaze__legend + h3,
+.lmaze__rules .lmaze__steps + h3 { margin-top: var(--space-4); }
+.lmaze__steps { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.45; }
+.lmaze__steps strong, .lmaze__legend b { color: var(--text-primary); }
+.lmaze__tag { padding: 0 6px; border-radius: 6px; font-weight: 600; color: #0a1430; background: var(--c, #fff); }
+.lmaze__tip {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 210, 90, 0.08);
+  border: 1px solid rgba(255, 210, 90, 0.3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
