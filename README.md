@@ -26,13 +26,15 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 |---|---|
 | **Jauge de Lucidité Mémorielle** (HUD) | Les souvenirs s'effacent : la jauge baisse d'un point toutes les 30 s et la page se désature puis se floute quand elle est basse. Chaque salle visitée, chaque fragment ou anomalie trouvée la ravive. |
 | **Écran de lancement** | Splash du pack Brandak affiché 3 secondes, le temps de joindre l'API du musée. |
-| **Map jouable** | Juste après le dialogue et le relooking de Popo, on bascule sur la map du hall. Toute la visite se fait en déplaçant Popo : flèches ou ZQSD, `Entrée` pour interagir, clic ou toucher sur le sol, croix tactile sur mobile. L'ascenseur mène aux galeries des 3 étages et se pilote au clavier (flèches puis `Entrée`, ou `H`, `1`, `2`, `3`). |
+| **Map jouable** | Juste après le dialogue et le relooking de Popo, on bascule sur la map du hall. Toute la visite se fait en déplaçant Popo : flèches ou ZQSD, `Entrée` pour interagir, clic ou toucher sur le sol, croix tactile sur mobile. L'ascenseur mène aux galeries des 3 étages et se pilote au clavier (flèches puis `Entrée`, ou `T`, `H`, `1`, `2`, `3`). Depuis le plan, cliquer une porte amène Popo directement devant elle. |
 | **Ambiance jazz** | Trio jazz swing synthétisé en direct (walking bass, ride, balais, accords Rhodes, vibraphone). |
 | **Visual novel avec Popo** | Introduction avec choix de réponses qui influencent la jauge, puis question obligatoire : *« Souhaitez-vous personnaliser l'apparence de votre guide avant de débuter la visite ? »* |
 | **3 étages, 15 portes** | Étage 1 *L'Éveil Numérique et Collectif* (2006-2020), Étage 2 *Crises, Résilience et Ingéniosité* (2020-2035), Étage 3 *L'Harmonie Technologique et Sociale* (2035-2046). Exploration libre, dans n'importe quel ordre. |
 | **Ouverture Point & Click** | Chaque porte fermée se déverrouille par une micro-interaction de la galerie : tableau pivotant, horloge à aligner, statue d'inventeur à réveiller, badge holographique à scanner. |
 | **Mini-carte** | Plan en coupe des 3 étages, statut en temps réel de chaque porte (Verrouillée, Déverrouillée, Visitée, Anomalie détectée), téléportation. |
-| **Salles variées** | 7 salles cartel + artefact SVG interactif, 3 scènes animées (interfaces 2006-2046, forêt urbaine jour et nuit, ascenseur spatial), 5 salles de défis. |
+| **Salles jouables** | Derrière chaque porte, une salle à thème (murs, sol, décor et couleur propres) où Popo circule librement. Chacune expose 4 œuvres liées aux inventions de son époque : 3 tableaux et 1 vitrine, soit 60 œuvres illustrées en SVG. `Entrée` devant une œuvre ouvre sa fiche (texte, année, « Le saviez-vous ? ») ; observer les 4 œuvres d'une salle ravive la lucidité. Une borne « Installation » descend vers le contenu interactif de la salle. |
+| **Salles variées** | Sous chaque salle jouable : 7 salles cartel + artefact SVG interactif, 3 scènes animées (interfaces 2006-2046, forêt urbaine jour et nuit, ascenseur spatial), 5 salles de défis. |
+| **Bonus : le toit-terrasse** | Une fois les 15 salles visitées, l'ascenseur (touche `T`) et le plan ouvrent le toit : grande fête de nuit au-dessus de la ville, avec 11 pingouins qui dansent sur de l'**afro house** synthétisée en direct (122 BPM). On peut discuter avec chaque invité et lancer le show lumière depuis la cabine du DJ. |
 | **Accessibilité** | Navigation complète au clavier, rôles ARIA, `prefers-reduced-motion` respecté, contrastes élevés, tableau de données pour le graphique IoT, commandes tactiles pour les mini-jeux. |
 | **Résilience** | Si l'API est injoignable, le musée reste jouable : progression en localStorage, classement local, télémétrie simulée côté client. Un badge « Hors ligne » le signale dans le HUD. |
 
@@ -121,13 +123,15 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
     └── src/
         ├── styles/           # variables.css (tokens), global.css, glitch.css
         ├── types/museum.ts   # Interfaces métier
-        ├── data/             # roomsData (15 salles), dialoguesData, anomaliesData, onboardingData
+        ├── data/             # roomsData (15 salles), galleryData (thèmes et 60 œuvres), dialoguesData, anomaliesData, onboardingData
         ├── state/            # MuseumContext : reducer, persistance, synchro API
         ├── engine/           # mapMovement.ts, domPhysics.ts, laserMaze.ts : logique pure sans rendu
         ├── services/         # api.ts (avec replis hors ligne), audioEngine.ts (Web Audio)
         └── components/
             ├── layout/       # TopHud, MiniMapModal, NotebookModal
-            ├── map/          # MuseumMap : hall et galeries jouables
+            ├── map/          # MuseumMap : hall et galeries jouables, useWalker : déplacement réutilisable
+            ├── rooms/        # RoomGallery : salle jouable à thème, Artwork : les 60 œuvres en SVG
+            ├── rooftop/      # RooftopParty : fête des pingouins sur le toit
             ├── scenery/      # MuseumBackdrop : décor de galerie en SVG
             ├── visual-novel/ # PenguinGuide, PenguinCustomizer, DialogueBox, IntroScene
             ├── doors/        # RoomView, DoorLockPuzzle, InfoRoomView, AnimationRoomView, RaveBugRoomView, ...
@@ -159,9 +163,12 @@ Le sujet 2026 demande d'imaginer le musée des réussites de l'Humanité entre 2
 | Le pingouin | `frontend/src/components/visual-novel/PenguinGuide.tsx` | Chaque partie est un groupe `<g id="popo-body">`, `popo-eyes`, `popo-beak`, `popo-wings`, `popo-belly`, `popo-headwear`, `popo-accessory`... Remplaçable par une `<image>` SVG. |
 | Les options de personnalisation | `PenguinCustomizer.tsx` | Tableaux `PLUMAGE_OPTIONS`, `HEADWEAR_OPTIONS`, `ACCESSORY_OPTIONS`. |
 | Le contenu des salles | `frontend/src/data/roomsData.ts` | Titre, année, textes, type de salle, artefact, mécanisme d'ouverture. |
+| Le décor et les œuvres d'une salle jouable | `frontend/src/data/galleryData.ts` | `theme` (couleurs du mur, sol `wood`/`tile`/`metal`..., décor `skylight`/`neon`/`stars`...) et `exhibits` (titre, année, texte, anecdote, illustration, mur ou vitrine). Styles dans `components/rooms/rooms.css`. |
+| Une illustration d'œuvre | `frontend/src/components/rooms/Artwork.tsx` | Un dessin SVG par `ArtworkKind`, en encre et couleur d'accent de la salle. |
+| Le toit-terrasse | `frontend/src/components/rooftop/RooftopParty.tsx` | Tableau `DANCERS` (nom, position, plumage, pas de danse, réplique), styles dans `rooftop.css`. |
 | Les dialogues | `frontend/src/data/dialoguesData.ts` | Arbre `INTRO_DIALOGUE` (choix, effet sur la lucidité), lignes du bug, excuses. |
 | Les effets de bug | `frontend/src/styles/glitch.css` | Animations `glitch-shake`, `glitch-slice`, ambiance `.rave-room`. |
-| La musique | `frontend/src/services/audioEngine.ts` | Jazz : `JAZZ_BPM`, `JAZZ_PROGRESSION` (fondamentale et voicing de chaque mesure). Rave : `BPM`, `ACID_PATTERN`, `ACID_ACCENTS`, `ACID_SLIDES`. |
+| La musique | `frontend/src/services/audioEngine.ts` | Jazz : `JAZZ_BPM`, `JAZZ_PROGRESSION` (fondamentale et voicing de chaque mesure). Rave : `BPM`, `ACID_PATTERN`, `ACID_ACCENTS`, `ACID_SLIDES`. Rooftop : `AFRO_BPM`, `AFRO_CHORDS`, `AFRO_BASS_ROOTS`, `AFRO_CONGA`, `AFRO_KALIMBA`. |
 
 ---
 
