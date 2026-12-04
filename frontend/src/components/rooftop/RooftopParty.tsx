@@ -50,6 +50,31 @@ const DANCERS: Dancer[] = [
 ];
 const DANCER_HALF = { hx: 26, hy: 10 };
 
+/* Discussions : Popo ouvre, l'invite repond avec sa replique, puis deux echanges de plus */
+const TALKS: Record<string, [string, string, string]> = {
+  Kofi: ['Kofi ! Tu as gardé la casquette de 2006 ?', 'Toujours ! Et toi, tu as enfin lâché ton monocle pour danser ?', "Jamais. Un conservateur danse avec élégance. Avec un monocle, donc."],
+  Amara: ['Amara, ton écharpe est magnifique ce soir.', 'Merci ! Tissée en fibres recyclées, comme on l’a vu dans la salle de la forêt urbaine.', 'Le musée déteint sur tout le monde, on dirait.'],
+  Tiago: ['Trois fois, Tiago ? Le labyrinthe est si dur que ça ?', 'Les murs bougent, Popo ! Et le sas qui se ferme au dernier moment...', 'Astuce de conservateur : regarde le rythme des lasers avant de foncer.'],
+  Nala: ['Ne te moque pas, Nala. Je danse depuis 2046 en secret.', 'En secret ? Tout le toit te regarde, là.', 'Alors autant leur donner un vrai spectacle.'],
+  Malik: ['Malik, tu fais quoi les yeux fermés ?', "J'écoute. Les congas, la basse, la kalimba. Chaque instrument a sa place.", 'Comme les salles du musée : chacune a sa voix, et ensemble ça fait une fête.'],
+  Inès: ['Belle vue, Inès. On voit même la tour de la fusion.', "Elle alimente toute la ville depuis des années. Même la sono du DJ !", 'Une étoile en bouteille pour faire danser des pingouins. Le progrès.'],
+  Zola: ["Zola, tu n'es jamais fatiguée ?", 'À 122 BPM ? Jamais. C’est le tempo parfait pour danser jusqu’au matin.', "Je note : prévoir des chaises longues pour le conservateur."],
+  Sami: ['Sami, tu portes un casque VR à une fête ?', "Je vois la soirée en double : la vraie, et celle de 2006 qu'on a reconstruite au musée.", 'Dis-moi laquelle danse le mieux.'],
+  Awa: ['Awa, tu as un faible pour les accords mineurs ?', 'Ils rendent la fête un peu nostalgique. Comme un souvenir qui revient.', 'Un souvenir qui revient... c’est exactement ce qu’on fait ici.'],
+  Yaya: ['Yaya, tu attends quoi en regardant le DJ ?', 'Le passage de la kalimba. Écoute bien, il arrive au bout de quelques mesures.', 'Alors je garde mes ailes prêtes.'],
+  Lina: ['Lina ! Merci d’être venue.', "C'est moi qui te remercie. Sans toi, les souvenirs du musée auraient disparu.", "Sans les visiteurs, je n'aurais rien sauvé du tout. Allez, on danse !"],
+};
+
+const conversationWith = (d: Dancer) => {
+  const [open, reply, close] = TALKS[d.name];
+  return [
+    { text: open, expression: 'happy' as const },
+    { text: d.line, speaker: d.name, penguin: d.config, expression: 'happy' as const },
+    { text: reply, speaker: d.name, penguin: d.config, expression: 'proud' as const },
+    { text: close, expression: 'proud' as const },
+  ];
+};
+
 const BULB_COLORS = ['#ffd60a', '#ff6b81', '#5ac8fa', '#30d158', '#ff9f0a', '#bf5af2'];
 
 /* Silhouette de la ville : immeubles generes de facon deterministe */
@@ -72,7 +97,8 @@ const SKYLINE = (() => {
 })();
 
 export function RooftopParty() {
-  const { visitor, ui, go, say, notify, adjustLucidity } = useMuseum();
+  const { visitor, ui, go, say, notify, adjustLucidity, converse } = useMuseum();
+  const talking = ui.guide?.queue !== undefined;
   const [elevatorOpen, setElevatorOpen] = useState(false);
   const [show, setShow] = useState(0);
   const unlocked = allRoomsVisited(visitor.visitedDoors);
@@ -80,14 +106,14 @@ export function RooftopParty() {
   /* Musique et accueil */
   useEffect(() => {
     if (!unlocked) return;
-    audioEngine.playAfroHouse();
+    audioEngine.enterScene({ kind: 'roof' });
     say("Bienvenue sur le toit ! Les 15 salles sont visitées : ce soir, tout le musée danse sur de l'afro house.", 'proud');
     if (!localStorage.getItem(ROOFTOP_SEEN)) {
       localStorage.setItem(ROOFTOP_SEEN, '1');
       notify('Toit-terrasse découvert : la fête des pingouins. Lucidité +10', 'success');
       adjustLucidity(10);
     }
-    return () => audioEngine.exitParty();
+    return () => audioEngine.leaveScene();
     // Lie au cycle de vie du toit uniquement.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -103,7 +129,7 @@ export function RooftopParty() {
     () => [
       { id: 'elevator', x: ELEVATOR_X, y: 490, rangeX: 95, rangeY: 50 },
       { id: 'dj', x: DJ_X, y: 525, rangeX: 170, rangeY: 40 },
-      ...DANCERS.map((d, i) => ({ id: `dancer-${i}`, x: d.x, y: d.y + 34, rangeX: 56, rangeY: 30 })),
+      ...DANCERS.map((d, i) => ({ id: `dancer-${i}`, x: d.x, y: d.y, rangeX: 70, rangeY: 48 })),
     ],
     [],
   );
@@ -117,10 +143,10 @@ export function RooftopParty() {
         say('Le DJ lance le show lumière. Les lasers du toit dessinent les inventions des 15 salles dans le ciel !', 'happy');
       } else if (id.startsWith('dancer-')) {
         const d = DANCERS[Number(id.slice(7))];
-        if (d) say(`${d.name} : « ${d.line} »`, 'happy');
+        if (d) converse(conversationWith(d));
       }
     },
-    [say],
+    [say, converse],
   );
 
   const paused = elevatorOpen || ui.mapOpen || ui.notebookOpen || ui.customizerOpen;
@@ -132,7 +158,8 @@ export function RooftopParty() {
     spawn: { x: ELEVATOR_X, y: 520 },
     paused,
     onInteract: interact,
-    autoStart: () => audioEngine.playAfroHouse(),
+    autoStart: () => audioEngine.autoStartScene(),
+    enterBlocked: talking,
   });
 
   /* Show lumiere : quelques secondes apres un passage a la cabine */

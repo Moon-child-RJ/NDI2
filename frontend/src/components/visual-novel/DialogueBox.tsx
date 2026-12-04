@@ -21,6 +21,12 @@ interface DialogueBoxProps {
   /** Cache le portrait (le pingouin est sorti de la boite pour jouer) */
   hidePortrait?: boolean;
   compact?: boolean;
+  /** Portrait a droite : l'interlocuteur de Popo dans une discussion */
+  side?: 'left' | 'right';
+  /** Discussion alternee : Entree fait avancer la discussion */
+  conversation?: boolean;
+  /** Repliques restantes dans la discussion */
+  remaining?: number;
 }
 
 const CHAR_DELAY_MS = 18;
@@ -36,6 +42,9 @@ export function DialogueBox({
   onClose,
   hidePortrait = false,
   compact = false,
+  side = 'left',
+  conversation = false,
+  remaining = 0,
 }: DialogueBoxProps) {
   const [shown, setShown] = useState(0);
   const done = shown >= text.length;
@@ -72,16 +81,32 @@ export function DialogueBox({
     }
     if (!choices?.length) onNext?.();
   };
+  const advanceRef = useRef(advance);
+  advanceRef.current = advance;
+
+  /* Discussion : Entree fait avancer la discussion, ou que soit le focus */
+  useEffect(() => {
+    if (!conversation) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.repeat) return;
+      if (e.target instanceof HTMLElement && e.target.closest('.dialogue, .modal-backdrop, input, textarea')) return;
+      e.preventDefault();
+      advanceRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [conversation]);
 
   return (
     <section
-      className={`dialogue ${compact ? 'dialogue--compact' : ''} ${glitched ? 'dialogue--glitched' : ''}`}
+      className={`dialogue ${compact ? 'dialogue--compact' : ''} ${glitched ? 'dialogue--glitched' : ''} ${side === 'right' ? 'dialogue--right' : ''} ${conversation ? 'dialogue--conversation' : ''}`}
+      data-conversation={conversation || undefined}
       aria-live="polite"
       aria-label={`Dialogue avec ${speaker}`}
     >
       {!hidePortrait && (
         <div className="dialogue__portrait" aria-hidden="true">
-          <PenguinGuide config={penguin} expression={expression} size={compact ? 92 : 132} idPrefix="dlg-" />
+          <PenguinGuide config={penguin} expression={expression} size={compact ? 92 : 132} idPrefix={side === 'right' ? 'dlg-other-' : 'dlg-'} />
         </div>
       )}
       <div className="dialogue__panel panel">
@@ -125,7 +150,7 @@ export function DialogueBox({
         )}
         {done && (!choices || choices.length === 0) && onNext && (
           <button ref={firstChoiceRef} className="dialogue__next" onClick={onNext} aria-label="Continuer">
-            Continuer <Icon name="arrow-right" size={16} />
+            {conversation && remaining > 0 ? 'Suite' : conversation ? 'Terminer' : 'Continuer'} <Icon name="arrow-right" size={16} />
           </button>
         )}
       </div>

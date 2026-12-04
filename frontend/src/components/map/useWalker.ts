@@ -27,7 +27,8 @@ const KEY_DIRS: Record<string, Vec> = {
 
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
-const inOverlay = (el: EventTarget | null) => el instanceof HTMLElement && !!el.closest('.modal-backdrop, .dialogue__choices, .dialogue__choice');
+const inOverlay = (el: EventTarget | null) =>
+  el instanceof HTMLElement && !!el.closest('.modal-backdrop, .dialogue__choices, .dialogue__choice, [data-conversation]');
 
 interface WalkerOptions {
   width: number;
@@ -39,9 +40,13 @@ interface WalkerOptions {
   onInteract: (id: string) => void;
   /** Musique a lancer au premier geste (par defaut : jazz du musee) */
   autoStart?: () => void;
+  /** Entree reservee a autre chose (discussion en cours) */
+  enterBlocked?: boolean;
 }
 
-export function useWalker({ width, bounds, obstacles, hotspots, spawn, paused, onInteract, autoStart }: WalkerOptions) {
+export function useWalker({ width, bounds, obstacles, hotspots, spawn, paused, onInteract, autoStart, enterBlocked = false }: WalkerOptions) {
+  const enterBlockedRef = useRef(enterBlocked);
+  enterBlockedRef.current = enterBlocked;
   const [pos, setPos] = useState<Vec>(spawn);
   const [moving, setMoving] = useState(false);
   const [facing, setFacing] = useState<1 | -1>(1);
@@ -104,7 +109,7 @@ export function useWalker({ width, bounds, obstacles, hotspots, spawn, paused, o
         target.current = null;
         return;
       }
-      if (k === 'enter' && !inOverlay(e.target) && nearRef.current) {
+      if (k === 'enter' && !enterBlockedRef.current && !inOverlay(e.target) && nearRef.current) {
         e.preventDefault();
         interactRef.current(nearRef.current.id);
       }
