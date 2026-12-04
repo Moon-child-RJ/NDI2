@@ -24,14 +24,16 @@ export function TopHud() {
       ? "Hall d'entrée"
       : view.name === 'corridor'
         ? `Étage ${view.floor}`
-        : view.name === 'room'
+        : view.name === 'rooftop'
+          ? 'Toit-terrasse'
+          : view.name === 'room'
           ? `Étage ${getRoom(view.roomId)?.floor} / Porte ${getRoom(view.roomId)?.position}`
           : 'Accueil';
 
   const track = audioEngine.currentTrack;
   const muted = audioEngine.isMuted;
   const toggleAudio = () => {
-    if (track === 'hardtech') {
+    if (track === 'hardtech' || track === 'afro') {
       audioEngine.toggleMute();
       return;
     }
