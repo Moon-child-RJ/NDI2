@@ -127,7 +127,6 @@ const DRAFTS: RoomDraft[] = [
     ],
     guideLine:
       "Psst. Et si je sortais de ma boîte de dialogue ? Les titres font de très bonnes plateformes, vous savez.",
-    challenge: 'Défi ESIEA Paris : Le pingouin prend la page',
   },
   {
     id: 4,
@@ -167,7 +166,6 @@ const DRAFTS: RoomDraft[] = [
       },
     ],
     guideLine: 'Voici le cœur technique du musée. Si quelque chose se dérègle quelque part, le M-46 le saura.',
-    challenge: 'Défi EPSI Lille : Ctrl+Alt+Lab',
   },
 
   /* ------------------------- ETAGE 2 ------------------------- */
@@ -228,7 +226,6 @@ const DRAFTS: RoomDraft[] = [
       "Pour protéger les grandes découvertes de 2020 à 2035 contre les failles temporelles, les conservateurs de 2046 les ont enfermées dans un dédale laser sécurisé. Votre pingouin, équipé d'un scanneur laser, doit atteindre le terminal central au plus vite, en ramassant les fragments de mémoire et en franchissant les sas énergétiques.",
     sections: [],
     guideLine: 'Les sas changent de couleur toutes les quatre secondes. Et surtout, ne tirez pas sur le marbre renforcé !',
-    challenge: 'Défi LaserGame Evolution : Dédale emagresal of ze night',
   },
   {
     id: 9,
@@ -395,7 +392,6 @@ const DRAFTS: RoomDraft[] = [
       "Vous avez sauvé une partie des souvenirs du futur. Le musée vous remet votre Pass Officiel de Conservateur 2046, à garder et à partager.",
     sections: [],
     guideLine: 'Le moment que je préfère. Vous voilà officiellement gardien de nos souvenirs.',
-    challenge: 'Défi Brandak : Des designs pro dans votre appli, sans designer',
   },
 ];
 

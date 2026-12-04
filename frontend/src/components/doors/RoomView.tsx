@@ -47,7 +47,6 @@ export function RoomView({ roomId }: { roomId: number }) {
         >
           <Icon name="arrow-left" size={16} /> Retour à la galerie de l'étage {room.floor}
         </button>
-        {room.challenge && <span className="chip room-shell__challenge">{room.challenge}</span>}
         {nextOpen && (
           <button className="btn btn--ghost" onClick={() => go({ name: 'room', roomId: next.id })}>
             Salle suivante <Icon name="arrow-right" size={16} />

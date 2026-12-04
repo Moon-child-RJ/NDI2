@@ -62,7 +62,6 @@ export function DomGameRoomView({ room }: { room: Room }) {
 
       <div className="dom-room__intro panel" data-dom-ignore>
         <div>
-          <span className="eyebrow">{room.challenge}</span>
           <h2 className="dom-room__intro-title">Libérez Popo dans la bibliothèque</h2>
           <p>
             Les titres sont des étagères, les boutons des ressorts, les colonnes latérales des échelles. Percutez les paragraphes pour
