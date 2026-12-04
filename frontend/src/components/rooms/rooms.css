@@ -1,0 +1,499 @@
+/* =====================================================================
+   Salles jouables : murs, sols et decors a theme, tableaux, vitrines,
+   borne d'installation et fiche d'oeuvre. Les couleurs d'une salle
+   viennent de trois variables posees par RoomGallery :
+   --room-wall, --room-wall-dark et --room-accent.
+   ===================================================================== */
+
+.room-stage.museum-map {
+  height: clamp(380px, 64dvh, 620px);
+  width: 100vw;
+  margin: 0 0 var(--space-6) calc(50% - 50vw);
+  background: var(--room-wall-dark);
+  border-block: 1px solid rgba(255, 255, 255, 0.08);
+  scroll-margin-top: calc(var(--hud-height) + var(--space-3));
+}
+
+/* ---------------- Mur ---------------- */
+.room-wall {
+  position: absolute;
+  inset: 0 0 auto 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--room-wall) 0%, var(--room-wall-dark) 100%);
+}
+.room-wall__decor {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+}
+.room-wall__rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 70px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--room-accent) 70%, #000) 0 3px, transparent 3px),
+    rgba(0, 0, 0, 0.22);
+}
+
+.room-wall--skylight .room-wall__decor {
+  opacity: 1;
+  height: 66px;
+  bottom: auto;
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 50, 30, 0.5) 0 4px, transparent 4px 110px),
+    linear-gradient(180deg, #fff8df, #f1dca5);
+  box-shadow: 0 10px 50px rgba(255, 236, 180, 0.35);
+}
+.room-wall--grid .room-wall__decor {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 60px),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 60px);
+}
+.room-wall--shelves .room-wall__decor {
+  opacity: 0.85;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 74px, #2b1a10 74px 84px),
+    repeating-linear-gradient(90deg, #8b5a3c 0 14px, #c08d4a 14px 24px, #5f7f6a 24px 36px, #a33f3f 36px 46px, #3e5a7a 46px 58px, transparent 58px 64px);
+  mask: linear-gradient(180deg, transparent 0 40px, #000 40px 360px, transparent 360px);
+  -webkit-mask: linear-gradient(180deg, transparent 0 40px, #000 40px 360px, transparent 360px);
+}
+.room-wall--pixels .room-wall__decor {
+  background:
+    radial-gradient(circle, var(--room-accent) 0 3px, transparent 3.5px) 0 0 / 36px 36px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.4) 0 2px, transparent 2.5px) 18px 18px / 36px 36px;
+  opacity: 0.25;
+}
+.room-wall--circuit .room-wall__decor {
+  opacity: 0.35;
+  background:
+    linear-gradient(90deg, transparent 0 46%, var(--room-accent) 46% 47%, transparent 47%) 0 0 / 120px 120px,
+    linear-gradient(180deg, transparent 0 30%, var(--room-accent) 30% 31%, transparent 31%) 0 0 / 120px 120px,
+    radial-gradient(circle at 46.5% 30.5%, var(--room-accent) 0 5px, transparent 6px) 0 0 / 120px 120px;
+}
+.room-wall--leaves .room-wall__decor {
+  opacity: 0.55;
+  background:
+    radial-gradient(ellipse 60px 26px at 30% 20%, #4e9a5d 0 98%, transparent) 0 0 / 180px 140px,
+    radial-gradient(ellipse 50px 22px at 70% 60%, #6cbf6a 0 98%, transparent) 0 0 / 180px 140px,
+    radial-gradient(ellipse 40px 18px at 10% 80%, #3c7a48 0 98%, transparent) 0 0 / 180px 140px;
+}
+.room-wall--waves .room-wall__decor {
+  opacity: 0.3;
+  background:
+    radial-gradient(ellipse 60px 14px at 50% 100%, transparent 0 70%, #9fe3ff 72% 80%, transparent 82%) 0 0 / 120px 40px;
+}
+.room-wall--neon .room-wall__decor {
+  opacity: 1;
+  background:
+    linear-gradient(100deg, transparent 0 30%, rgba(255, 46, 136, 0.55) 30.2% 30.6%, transparent 31%),
+    linear-gradient(80deg, transparent 0 62%, rgba(56, 225, 255, 0.5) 62.2% 62.6%, transparent 63%),
+    linear-gradient(95deg, transparent 0 84%, rgba(191, 90, 242, 0.5) 84.2% 84.6%, transparent 85%),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 46, 136, 0.25), transparent 60%);
+  animation: room-neon 2.4s steps(2) infinite;
+}
+@keyframes room-neon {
+  50% { filter: hue-rotate(80deg) brightness(1.3); }
+}
+.room-wall--plasma .room-wall__decor {
+  opacity: 0.6;
+  background:
+    radial-gradient(ellipse 380px 160px at 30% 40%, rgba(255, 159, 10, 0.35), transparent 70%),
+    radial-gradient(ellipse 420px 180px at 75% 55%, rgba(191, 90, 242, 0.35), transparent 70%);
+  animation: room-plasma 6s ease-in-out infinite alternate;
+}
+@keyframes room-plasma {
+  to { transform: translateX(60px); filter: hue-rotate(30deg); }
+}
+.room-wall--stars .room-wall__decor {
+  opacity: 0.9;
+  background:
+    radial-gradient(circle, #fff 0 1.2px, transparent 1.6px) 0 0 / 90px 70px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.4px) 40px 30px / 130px 110px,
+    radial-gradient(ellipse 500px 120px at 60% 20%, rgba(191, 90, 242, 0.25), transparent 70%);
+}
+.room-wall--cells .room-wall__decor {
+  opacity: 0.4;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 22px, rgba(255, 107, 129, 0.5) 23px 25px, transparent 26px) 0 0 / 90px 90px,
+    radial-gradient(circle at 50% 50%, rgba(255, 107, 129, 0.35) 0 6px, transparent 7px) 45px 45px / 90px 90px;
+}
+
+/* ---------------- Sols ---------------- */
+.room-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  cursor: pointer;
+}
+.room-floor::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 70px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent);
+  pointer-events: none;
+}
+.room-floor--wood {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 120px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 30px),
+    linear-gradient(180deg, #7a5230, #a7743f 60%, #b98549);
+}
+.room-floor--tile {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 80px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 60px),
+    linear-gradient(180deg, #c9ced2, #eef1f3);
+}
+.room-floor--carpet {
+  background:
+    radial-gradient(circle, rgba(226, 189, 114, 0.25) 0 3px, transparent 3.5px) 0 0 / 40px 40px,
+    linear-gradient(180deg, #4a1d22, #74282f);
+}
+.room-floor--metal {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 100px),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 50px),
+    linear-gradient(180deg, #22252d, #3a3f4a);
+}
+.room-floor--concrete {
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.12) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #8d9196, #b6babd);
+}
+.room-floor--grass {
+  background:
+    repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #3d7a3a, #66a14e);
+}
+.room-floor--neon {
+  background:
+    linear-gradient(90deg, rgba(255, 46, 136, 0.35) 0 2px, transparent 2px) 0 0 / 90px 100%,
+    linear-gradient(180deg, rgba(56, 225, 255, 0.3) 0 2px, transparent 2px) 0 0 / 100% 45px,
+    #0d0414;
+  animation: room-neon 2.4s steps(2) infinite;
+}
+.room-floor--marble {
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 140, 138, 0.25) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(180deg, rgba(120, 140, 138, 0.2) 0 1px, transparent 1px 72px),
+    linear-gradient(180deg, #b7c8c5, #eef3f2);
+}
+
+/* ---------------- Titre peint ---------------- */
+.room-title {
+  position: absolute;
+  top: 200px;
+  transform: translateX(-50%);
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #fff;
+  pointer-events: none;
+}
+.room-title__year {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--room-accent);
+  color: #111;
+  font-size: 15px;
+  font-weight: 700;
+}
+.room-title__name {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.room-title__sub { font-size: 17px; opacity: 0.75; line-height: 1.3; }
+.room-stage--light .room-title { color: #1d1d1f; }
+
+/* ---------------- Porte de sortie ---------------- */
+.room-exit,
+.room-frame,
+.room-kiosk,
+.room-vitrine {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+.room-exit {
+  top: 170px;
+  width: 140px;
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.room-exit__sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #30d158;
+  color: #062b10;
+  font-size: 15px;
+  font-weight: 700;
+}
+.room-exit__arch {
+  flex: 1;
+  width: 120px;
+  border-radius: 60px 60px 0 0;
+  background: linear-gradient(180deg, #0b0f12, #1c2328);
+  box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--room-accent) 60%, #000), 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: box-shadow var(--dur-fast);
+}
+.room-exit.is-near .room-exit__arch,
+.room-exit:hover .room-exit__arch,
+.room-exit:focus-visible .room-exit__arch { box-shadow: inset 0 0 0 6px var(--room-accent), 0 0 40px var(--room-accent); }
+
+/* ---------------- Tableaux ---------------- */
+.room-frame {
+  top: 90px;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.room-frame__spot {
+  position: absolute;
+  top: -90px;
+  left: 50%;
+  width: 300px;
+  height: 330px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 60% at 50% 30%, rgba(255, 244, 214, 0.22), transparent 70%);
+  pointer-events: none;
+}
+.room-frame__canvas {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  padding: 22px;
+  background: #f6f1e6;
+  border: 10px solid #2a2118;
+  outline: 3px solid color-mix(in srgb, var(--room-accent) 80%, #fff);
+  outline-offset: -16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+}
+.room-frame__canvas .artwork { width: 100%; height: 100%; display: block; }
+.room-frame__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 200px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f6f1e6;
+  color: #1d1d1f;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: left;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.room-frame__label strong { font-size: 14px; }
+.room-frame__label .mono { color: #6b6b70; font-size: 12px; }
+.room-frame.is-near .room-frame__canvas,
+.room-frame:hover .room-frame__canvas,
+.room-frame:focus-visible .room-frame__canvas {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 4px var(--room-accent), 0 0 46px color-mix(in srgb, var(--room-accent) 70%, transparent);
+}
+.room-frame.is-seen .room-frame__label::after,
+.room-vitrine.is-seen .room-vitrine__base::after {
+  content: 'Observée';
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--room-accent);
+  color: #111;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------------- Borne d'installation ---------------- */
+.room-kiosk {
+  top: 150px;
+  width: 260px;
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.room-kiosk__screen {
+  width: 250px;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(20, 24, 30, 0.95), rgba(36, 42, 52, 0.95));
+  border: 2px solid var(--room-accent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--room-accent) 45%, transparent);
+  color: #f5f2ea;
+  text-align: left;
+  animation: pulse-glow 2.6s ease-in-out infinite;
+}
+.room-kiosk__screen .eyebrow { color: var(--room-accent); font-size: 13px; }
+.room-kiosk__screen strong { font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
+.room-kiosk__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.room-kiosk__stand {
+  flex: 1;
+  width: 18px;
+  background: linear-gradient(90deg, #3a3f4a, #6b7280, #3a3f4a);
+}
+.room-kiosk.is-near .room-kiosk__screen,
+.room-kiosk:hover .room-kiosk__screen,
+.room-kiosk:focus-visible .room-kiosk__screen { animation: none; box-shadow: 0 0 0 4px var(--room-accent), 0 0 60px var(--room-accent); }
+
+/* ---------------- Vitrines ---------------- */
+.room-vitrine {
+  width: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+}
+.room-vitrine__glass {
+  width: 120px;
+  height: 120px;
+  padding: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.22));
+  box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.15);
+  transition: box-shadow var(--dur-fast);
+}
+.room-vitrine__glass .artwork { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); }
+.room-vitrine__base {
+  width: 130px;
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 10px;
+  background: linear-gradient(180deg, #2a2d34, #15171c);
+  border-top: 4px solid var(--room-accent);
+  color: #f5f2ea;
+  font-size: 13px;
+  box-shadow: 0 16px 24px rgba(0, 0, 0, 0.4);
+}
+.room-vitrine.is-near .room-vitrine__glass,
+.room-vitrine:hover .room-vitrine__glass,
+.room-vitrine:focus-visible .room-vitrine__glass { box-shadow: 0 0 0 3px var(--room-accent), 0 0 40px var(--room-accent); }
+
+/* ---------------- Progression ---------------- */
+.room-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.room-progress__bar {
+  width: 70px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.room-progress__bar span {
+  display: block;
+  height: 100%;
+  background: var(--room-accent);
+  transition: width var(--dur-med) var(--ease-out);
+}
+
+/* ---------------- Fiche d'oeuvre ---------------- */
+.exhibit-sheet {
+  width: min(860px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) 1.1fr;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  animation: rise-in var(--dur-med) var(--ease-out);
+}
+.exhibit-sheet__art {
+  aspect-ratio: 1;
+  padding: var(--space-5);
+  background: #f6f1e6;
+  border: 12px solid #2a2118;
+  outline: 3px solid var(--room-accent);
+  outline-offset: -20px;
+  border-radius: 6px;
+  box-shadow: var(--shadow-strong);
+}
+.exhibit-sheet__art .artwork { width: 100%; height: 100%; display: block; }
+.exhibit-sheet__body { display: flex; flex-direction: column; gap: var(--space-3); }
+.exhibit-sheet__body h2 { margin: 0; font-size: var(--fs-2xl); line-height: 1.1; letter-spacing: -0.02em; }
+.exhibit-sheet__body p { margin: 0; color: var(--text-secondary); line-height: 1.55; }
+.exhibit-sheet__year {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--room-accent);
+  color: #111;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.exhibit-sheet__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--room-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: var(--fs-sm);
+}
+.exhibit-sheet__fact strong { color: var(--room-accent); }
+.exhibit-sheet__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  flex-wrap: wrap;
+}
+.exhibit-sheet__count { font-size: var(--fs-xs); color: var(--text-secondary); }
+
+@media (max-width: 720px) {
+  .exhibit-sheet { grid-template-columns: 1fr; padding: var(--space-5); }
+  .exhibit-sheet__art { max-width: 260px; margin: 0 auto; }
+}
+
+.room-details { scroll-margin-top: calc(var(--hud-height) + var(--space-4)); }
+
+/* Salle Rave : le fond neon plein ecran de la salle reste derriere la scene jouable */
+.room--rave > .room-shell__bar,
+.room--rave > .room-stage { position: relative; z-index: 1; }
