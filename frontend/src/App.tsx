@@ -21,7 +21,7 @@ import './components/games/games.css';
    ===================================================================== */
 
 function MuseumApp() {
-  const { visitor, ui, completeOnboarding, hush, say, dismissToast, notify } = useMuseum();
+  const { visitor, ui, completeOnboarding, hush, say, dismissToast, notify, nextLine } = useMuseum();
   const warnedLow = useRef(false);
 
   /* Bonus : la 15e salle visitee ouvre le toit-terrasse */
@@ -73,12 +73,15 @@ function MuseumApp() {
       {showGuide && ui.guide && (
         <DialogueBox
           key={ui.guide.key}
-          speaker={ui.glitched ? 'POPO // ERR' : GUIDE_NAME}
+          speaker={ui.guide.speaker ?? (ui.glitched ? 'POPO // ERR' : GUIDE_NAME)}
           text={ui.guide.text}
           expression={ui.guide.expression}
-          penguin={visitor.penguin}
+          penguin={ui.guide.penguin ?? visitor.penguin}
           onClose={hush}
-          onNext={ui.glitched ? undefined : hush}
+          onNext={ui.glitched && !ui.guide.queue ? undefined : ui.guide.queue?.length ? nextLine : hush}
+          side={ui.guide.speaker ? 'right' : 'left'}
+          conversation={ui.guide.queue !== undefined}
+          remaining={ui.guide.queue?.length}
           compact
         />
       )}

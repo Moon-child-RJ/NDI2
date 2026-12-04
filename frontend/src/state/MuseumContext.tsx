@@ -46,6 +46,19 @@ export interface GuideLine {
   key: number;
   text: string;
   expression: PenguinExpression;
+  /** Interlocuteur autre que Popo (discussion alternee) */
+  speaker?: string;
+  penguin?: PenguinConfig;
+  /** Repliques suivantes de la discussion */
+  queue?: ConversationLine[];
+}
+
+/** Une replique de discussion : sans speaker, c'est Popo qui parle */
+export interface ConversationLine {
+  text: string;
+  expression?: PenguinExpression;
+  speaker?: string;
+  penguin?: PenguinConfig;
 }
 
 export interface Toast {
@@ -208,6 +221,10 @@ interface MuseumApi {
   setGlitched: (value: boolean) => void;
   say: (text: string, expression?: PenguinExpression) => void;
   hush: () => void;
+  /** Discussion alternee entre Popo et un autre personnage, affichee replique par replique */
+  converse: (lines: ConversationLine[]) => void;
+  /** Passe a la replique suivante (ou ferme la discussion) */
+  nextLine: () => void;
   notify: (text: string, tone?: Toast['tone']) => void;
   dismissToast: (key: number) => void;
   doorStatus: (doorId: number) => DoorStatus;
@@ -324,6 +341,16 @@ export function MuseumProvider({ children }: { children: ReactNode }) {
           line: { key: keySeq++, text: text.split('{name}').join(visitor.username || 'Visiteur'), expression },
         }),
       hush: () => dispatch({ type: 'say', line: null }),
+      converse: (lines) => {
+        const [first, ...rest] = lines;
+        if (!first) return;
+        dispatch({ type: 'say', line: { key: keySeq++, expression: first.expression ?? 'happy', text: first.text, speaker: first.speaker, penguin: first.penguin, queue: rest } });
+      },
+      nextLine: () => {
+        const [first, ...rest] = ui.guide?.queue ?? [];
+        if (!first) dispatch({ type: 'say', line: null });
+        else dispatch({ type: 'say', line: { key: keySeq++, expression: first.expression ?? 'happy', text: first.text, speaker: first.speaker, penguin: first.penguin, queue: rest } });
+      },
       notify,
       dismissToast: (key) => dispatch({ type: 'dismiss-toast', key }),
       doorStatus,

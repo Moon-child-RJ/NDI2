@@ -15,7 +15,7 @@ Pour éviter le « clic partout », chaque cartel de salle informative propose u
 
 | # | Localisation | Type | Comment la signaler |
 |---|---|---|---|
-| 1 | Étage 2, porte 5 : *Contre-cultures, Raves et Libertés Sonores* | Narrative et visuelle | Cliquer sur Popo en plein bug, au centre de la scène du sound system (sous la salle jouable) |
+| 1 | Étage 2, porte 5 : *Contre-cultures, Raves et Libertés Sonores* | Narrative et visuelle | Cliquer sur Popo en plein bug, dans la salle ou sur la scène du sound system |
 | 2 | Étage 1, porte 2 : *Le Monde dans la Poche* (2007) | Visuelle (anachronisme) | Cliquer sur le visiteur qui porte un casque dans l'illustration |
 | 3 | Hall d'entrée (map) : horloge murale | Contradiction d'information | Cliquer sur l'horloge pendant qu'elle affiche la date impossible |
 | 4 | Étage 2, porte 4 : *La Tuile Solaire Perpétuelle* | Contradiction texte et titre | Lien « Signaler une incohérence sur ce cartel » |
@@ -24,8 +24,8 @@ Pour éviter le « clic partout », chaque cartel de salle informative propose u
 
 ### Anomalie 1 : le guide qui bugge dans la salle Rave
 
-- **Emplacement :** porte 5 de l'étage 2 (`frontend/src/components/doors/RaveBugRoomView.tsx`).
-- **Description :** à l'entrée de la salle, la boucle Hard-Tech / Acid générée en Web Audio fait « déborder » la matrice. Popo passe en état `glitched` : aberration chromatique, tremblements, yeux en spirale, nom affiché `POPO // ERR`, et dialogues corrompus (leet speak, caractères de bloc, inversions). Il cite notamment `ERREUR_FLUX_1998 : Mémoire non conforme au registre 2046`. Or **1998 est antérieur à la période couverte par le musée** (2006 à 2046).
+- **Emplacement :** porte 5 de l'étage 2 (`frontend/src/components/doors/RaveBugRoomView.tsx` et `components/rooms/RoomGallery.tsx`). On la signale en cliquant sur Popo en plein bug, soit dans la salle jouable, soit au centre de la scène du sound system plus bas.
+- **Description :** à l'entrée de la salle, la boucle Hard-Tech / Acid générée en Web Audio fait « déborder » la matrice. Popo passe en état `glitched` : aberration chromatique, tremblements, yeux en spirale, nom affiché `POPO // ERR`, et un message corrompu à l'entrée (affiché une seule fois, puis fermable). Il cite `ERREUR_FLUX_1998 : Mémoire non conforme au registre 2046`. Or **1998 est antérieur à la période couverte par le musée** (2006 à 2046).
 - **Mécanisme narratif :** les basses fréquences perturbent le continuum temporel. Le Chrono-Sensor M-46 (salle de contrôle, étage 1, porte 5) enregistre d'ailleurs un pic d'anomalie dans son historique (`POST /api/iot/anomaly`), ce qui fait un indice croisé entre deux salles. En quittant la salle, la musique coupe net, le guide redevient normal et s'excuse de l'interférence.
 - **Intention :** une anomalie spectaculaire mais cohérente avec le thème (la fête comme lieu d'expérimentation qui bouscule les codes). Elle met le joueur en alerte : « si le guide peut bugger, le musée aussi ».
 

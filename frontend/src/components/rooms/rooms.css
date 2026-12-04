@@ -497,3 +497,126 @@
 /* Salle Rave : le fond neon plein ecran de la salle reste derriere la scene jouable */
 .room--rave > .room-shell__bar,
 .room--rave > .room-stage { position: relative; z-index: 1; }
+
+/* ---------------- Ambiance par salle : particules et halo ---------------- */
+.room-ambience {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 720px;
+  pointer-events: none;
+  z-index: 750;
+  overflow: hidden;
+}
+.room-ambience__halo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 40% 60% at 50% 20%, color-mix(in srgb, var(--amb-accent) 18%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+  animation: amb-breathe 7s ease-in-out infinite alternate;
+}
+@keyframes amb-breathe { from { opacity: 0.5; } to { opacity: 1; } }
+.room-ambience__p {
+  position: absolute;
+  width: calc(6px * var(--s));
+  height: calc(6px * var(--s));
+  border-radius: 50%;
+  background: rgba(255, 240, 200, 0.7);
+  animation: amb-float 10s linear infinite;
+}
+@keyframes amb-float {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(30px, -160px); opacity: 0; }
+}
+@keyframes amb-fall {
+  0% { transform: translate(0, -40px) rotate(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(-60px, 220px) rotate(260deg); opacity: 0; }
+}
+@keyframes amb-twinkle {
+  0%, 100% { opacity: 0.1; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@keyframes amb-rise {
+  0% { transform: translateY(40px); opacity: 0; }
+  20% { opacity: 0.8; }
+  100% { transform: translateY(-240px); opacity: 0; }
+}
+.room-ambience--dust .room-ambience__p { width: calc(3px * var(--s)); height: calc(3px * var(--s)); }
+.room-ambience--pages .room-ambience__p {
+  width: calc(10px * var(--s));
+  height: calc(13px * var(--s));
+  border-radius: 1px;
+  background: rgba(246, 241, 230, 0.75);
+  animation-name: amb-fall;
+}
+.room-ambience--pixels .room-ambience__p {
+  border-radius: 0;
+  background: var(--amb-accent);
+  animation-name: amb-twinkle;
+  animation-timing-function: steps(3);
+}
+.room-ambience--data .room-ambience__p {
+  width: 2px;
+  height: calc(18px * var(--s));
+  border-radius: 1px;
+  background: var(--amb-accent);
+  animation-name: amb-rise;
+}
+.room-ambience--leaves .room-ambience__p {
+  width: calc(12px * var(--s));
+  height: calc(7px * var(--s));
+  border-radius: 0 100% 0 100%;
+  background: #8fd16a;
+  animation-name: amb-fall;
+}
+.room-ambience--bubbles .room-ambience__p {
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--amb-accent) 70%, #fff);
+  width: calc(10px * var(--s));
+  height: calc(10px * var(--s));
+  animation-name: amb-rise;
+}
+.room-ambience--lasers .room-ambience__p {
+  width: calc(4px * var(--s));
+  height: calc(4px * var(--s));
+  background: var(--amb-accent);
+  box-shadow: 0 0 10px var(--amb-accent);
+  animation-name: amb-twinkle;
+  animation-duration: 1.2s !important;
+}
+.room-ambience--sparks .room-ambience__p {
+  width: calc(3px * var(--s));
+  height: calc(3px * var(--s));
+  background: #ffcf6b;
+  box-shadow: 0 0 8px #ff9f0a;
+  animation-name: amb-rise;
+}
+.room-ambience--stars .room-ambience__p {
+  width: calc(3px * var(--s));
+  height: calc(3px * var(--s));
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+  animation-name: amb-twinkle;
+}
+.room-stage--light .room-ambience__p { background: color-mix(in srgb, var(--amb-accent) 60%, transparent); }
+
+/* Style musical de la salle */
+.room-music {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--room-accent);
+  font-weight: 600;
+}
+
+/* Salle Rave : Popo en plein bug est cliquable (anomalie 1) */
+.map-popo.is-clickable { pointer-events: none; }
+.map-popo.is-clickable .map-popo__sprite { pointer-events: auto; cursor: help; }
+
+@media (prefers-reduced-motion: reduce) {
+  .room-ambience__p,
+  .room-ambience__halo { animation: none; }
+}
