@@ -48,6 +48,28 @@ const scoreSchema = z.object({
   timeSeconds: z.number().min(0).max(36_000),
 });
 
+/** Regles du Labyrinthe des Archives Oubliees (doivent rester alignees sur le front). */
+export const LASER_TIME_LIMIT = 120;
+const MAX_GHOST_POINTS = 1500;
+
+const laserScoreSchema = z
+  .object({
+    username: z.string().trim().min(1).max(24),
+    points: z.number().int().min(0).max(50_000),
+    timeLeft: z.number().min(0).max(LASER_TIME_LIMIT),
+    score: z.number().int().min(0).max(100_000),
+    mode: z.enum(['solo', 'duo']).default('solo'),
+    ghostPath: z
+      .array(z.tuple([z.number().min(0).max(40), z.number().min(0).max(40)]))
+      .max(MAX_GHOST_POINTS)
+      .optional(),
+  })
+  // Score = Points collectes + (Temps restant x 10)
+  .refine((b) => Math.abs(b.score - (b.points + Math.floor(b.timeLeft * 10))) <= 1, {
+    message: 'Le score doit valoir points + temps restant x 10',
+    path: ['score'],
+  });
+
 const anomalySchema = z.object({
   visitorId: z.string().uuid().optional(),
   source: z.string().max(64).optional(),
@@ -153,6 +175,58 @@ export const postScore = asyncHandler(async (req, res) => {
     },
   });
   res.status(201).json({ entry: created, rank: better + 1 });
+});
+
+/* ---------------- Labyrinthe laser : /api/scores/lasergame ---------------- */
+
+export const getLaserScores = asyncHandler(async (_req, res) => {
+  const top = await prisma.mazeScore.findMany({
+    orderBy: [{ score: 'desc' }, { timeSeconds: 'asc' }],
+    take: 10,
+    select: { id: true, username: true, score: true, points: true, timeLeft: true, timeSeconds: true, mode: true, createdAt: true },
+  });
+  res.json(top);
+});
+
+export const postLaserScore = asyncHandler(async (req, res) => {
+  const body = parseOr400(laserScoreSchema, req.body, res);
+  if (!body) return;
+  const created = await prisma.mazeScore.create({
+    data: {
+      username: body.username,
+      score: body.score,
+      points: body.points,
+      timeLeft: body.timeLeft,
+      timeSeconds: LASER_TIME_LIMIT - body.timeLeft,
+      mode: body.mode,
+      // le fantome n'est garde que pour les parties solo
+      ghostPath: body.mode === 'solo' && body.ghostPath ? body.ghostPath : Prisma.DbNull,
+    },
+    select: { id: true, username: true, score: true, points: true, timeLeft: true, timeSeconds: true, mode: true, createdAt: true },
+  });
+  const better = await prisma.mazeScore.count({
+    where: {
+      OR: [
+        { score: { gt: created.score } },
+        { score: created.score, timeSeconds: { lt: created.timeSeconds } },
+      ],
+    },
+  });
+  res.status(201).json({ entry: created, rank: better + 1 });
+});
+
+/** Trajet du meilleur score solo, rejoue en fantome holographique. */
+export const getLaserGhost = asyncHandler(async (_req, res) => {
+  const best = await prisma.mazeScore.findFirst({
+    where: { mode: 'solo', NOT: { ghostPath: { equals: Prisma.DbNull } } },
+    orderBy: [{ score: 'desc' }, { timeSeconds: 'asc' }],
+    select: { username: true, score: true, ghostPath: true },
+  });
+  if (!best) {
+    res.status(404).json({ error: 'NO_GHOST' });
+    return;
+  }
+  res.json(best);
 });
 
 export const deleteScore = asyncHandler(async (req, res) => {

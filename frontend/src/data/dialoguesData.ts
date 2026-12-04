@@ -127,7 +127,7 @@ export const RAVE_EXIT_APOLOGY =
 export const HALL_LINES: { expression: PenguinExpression; text: string }[] = [
   {
     expression: 'happy',
-    text: "Bienvenue dans le grand hall de Boss Time ! Guidez-moi avec les flèches ou ZQSD, ou touchez le sol. L'ascenseur doré nous mène aux trois étages.",
+    text: "Bienvenue dans le grand hall de Boss Time ! Guidez-moi avec les flèches ou ZQSD, ou touchez le sol. Approchez une porte ou l'ascenseur et appuyez sur Entrée.",
   },
   {
     expression: 'neutral',

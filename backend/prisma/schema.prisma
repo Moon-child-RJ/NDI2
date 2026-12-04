@@ -28,6 +28,14 @@ model MazeScore {
   username    String   @db.VarChar(24)
   score       Int
   timeSeconds Float
+  /// Points collectes (sas, fragments, murs) avant le bonus de temps
+  points      Int      @default(0)
+  /// Secondes restantes au chronometre a l'arrivee au terminal
+  timeLeft    Float    @default(0)
+  /// "solo" ou "duo"
+  mode        String   @default("solo") @db.VarChar(8)
+  /// Trajet [[x, y], ...] echantillonne toutes les 100 ms (replay fantome)
+  ghostPath   Json?
   createdAt   DateTime @default(now())
 
   @@index([score(sort: Desc), timeSeconds])

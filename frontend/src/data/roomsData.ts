@@ -221,13 +221,13 @@ const DRAFTS: RoomDraft[] = [
     floor: 2,
     position: 3,
     kind: 'maze',
-    title: 'Le Dédale des Archives Perdues',
+    title: 'La Chambre Forte des Archives Oubliées',
     year: '2020 - 2035',
-    subtitle: 'Un labyrinthe laser pour récupérer les archives',
+    subtitle: 'Le Labyrinthe des Archives Oubliées',
     summary:
-      "Les archives de cette époque troublée ont été dispersées dans un dédale. Pilotez un drone d'exploration, franchissez un maximum de portes et atteignez la sortie avant la fin du chronomètre.",
+      "Pour protéger les grandes découvertes de 2020 à 2035 contre les failles temporelles, les conservateurs de 2046 les ont enfermées dans un dédale laser sécurisé. Votre pingouin, équipé d'un scanneur laser, doit atteindre le terminal central au plus vite, en ramassant les fragments de mémoire et en franchissant les sas énergétiques.",
     sections: [],
-    guideLine: 'Attention, certaines portes ne sont pas ce qu’elles paraissent. Et ne tirez pas sur les murs blindés !',
+    guideLine: 'Les sas changent de couleur toutes les quatre secondes. Et surtout, ne tirez pas sur le marbre renforcé !',
     challenge: 'Défi LaserGame Evolution : Dédale emagresal of ze night',
   },
   {
